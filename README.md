@@ -15,8 +15,7 @@ You can open `index.html` in a browser. Free Play runs in the browser. The Daily
 
 ## Supabase setup
 
-The HTML contains the project's Supabase URL and a **Publishable key**. Publishable keys are designed to be used in browser applications. Never replace this with a Supabase Secret key or the legacy `service_role` key.
-
+The HTML contains the project's Supabase URL and a **Publishable key**. 
 For the Daily Challenge to work, make sure that:
 
 1. Anonymous sign-ins are enabled in Supabase Authentication.
@@ -24,15 +23,6 @@ For the Daily Challenge to work, make sure that:
 3. The database tables, functions, and Row Level Security policies required by the Edge Function have been created.
 4. The Edge Function validates the caller and keeps the secret daily ammo answer on the server. The browser should only receive the comparison results it needs to show the hints.
 
-## Publish with Netlify
-
-1. Create a GitHub repository and upload `index.html` and this `README.md` to the repository root.
-2. In Netlify, choose **Add new site → Import an existing project**.
-3. Connect the GitHub repository.
-4. Leave the build command empty. Set the publish directory to `.` (the repository root).
-5. Deploy the site.
-
-After the first deploy, you can attach your custom domain in Netlify's **Domain management** settings. Configure the DNS records at the provider that currently manages your domain's DNS.
 
 ## Project notes
 
@@ -40,3 +30,8 @@ After the first deploy, you can attach your custom domain in Netlify's **Domain 
 - Daily Challenge progress and shared daily statistics depend on the Supabase backend.
 - The page loads the Supabase JavaScript client from jsDelivr, so an internet connection is needed for the online mode.
 - The game data is provided for entertainment and may change as Escape from Tarkov updates.
+- The data for the ammo and such is pulled from https://www.eft-ammo.com/ so thank you for the awsome info.
+-
+-
+- <img width="415" height="739" alt="images" src="https://github.com/user-attachments/assets/3ab80aae-7597-47c0-8808-354990e8d1ec" />
+
