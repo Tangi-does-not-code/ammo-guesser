@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 
 const LANGUAGES = [
   { code: "pt", flag: "🇧🇷", label: "Português", shortLabel: "PT" },
