@@ -378,7 +378,7 @@ function getSupabaseClient(){
   if(!sbClient)sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   return sbClient;
 }
-async // Supabase anonymous sign-in gives each browser a player ID without asking for an email.
+// Supabase anonymous sign-in gives each browser a player ID without asking for an email.
 // The actual daily challenge answer stays on the server, not in this HTML file.
 async function ensureAnonymousSession(){
   var client=getSupabaseClient();
