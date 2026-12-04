@@ -14,6 +14,11 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Roboto,sans-serif;min-height:100%}
 main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
 h1{margin:0;font-size:1.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.language-switch{display:flex;gap:6px;align-items:center}
+button.lang-btn{display:flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.84rem;border-radius:8px}
+button.lang-btn.active{border-color:var(--acc);background:var(--acc);color:#15170f}
+button.lang-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sub{color:var(--mut);margin:4px 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -62,81 +67,88 @@ td.na{background:var(--bg);color:var(--mut);border:1px dashed var(--line)}
 .daily-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .daily-state{font-size:.9rem;font-weight:600;min-height:1.3em}
 .daily-personal{font-size:.82rem;color:var(--mut)}
-@media(max-width:620px){.filter-row{grid-template-columns:1fr}.ammo-options{grid-template-columns:1fr;max-height:250px}.picker-head{align-items:flex-start;flex-direction:column;gap:3px}.daily-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-title{align-items:flex-start;flex-direction:column}.mode-switch button{font-size:.86rem;padding:12px 8px}}
+@media(max-width:620px){.topbar{align-items:flex-start}.language-switch{width:100%}.language-switch button{flex:1;justify-content:center}.filter-row{grid-template-columns:1fr}.ammo-options{grid-template-columns:1fr;max-height:250px}.picker-head{align-items:flex-start;flex-direction:column;gap:3px}.daily-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-title{align-items:flex-start;flex-direction:column}.mode-switch button{font-size:.86rem;padding:12px 8px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <main>
-  <h1>Ammo Guesser</h1>
-  <p class="sub">Descubra a munição secreta de Escape from Tarkov™ com o mínimo de tentativas. (173 munições)</p>
+  <div class="topbar">
+    <h1>Ammo Guesser</h1>
+    <nav class="language-switch" role="group" aria-label="Idioma" data-i18n-aria-label="language">
+      <button class="lang-btn" type="button" data-lang="pt" aria-label="Português" title="Português">🇧🇷 <span>PT</span></button>
+      <button class="lang-btn" type="button" data-lang="en" aria-label="English" title="English">🇺🇸 <span>EN</span></button>
+      <button class="lang-btn" type="button" data-lang="ru" aria-label="Русский" title="Русский">🇷🇺 <span>RU</span></button>
+    </nav>
+  </div>
+  <p class="sub" data-i18n="subtitle">Descubra a munição secreta de Escape from Tarkov™ com o mínimo de tentativas. (173 munições)</p>
 
-  <div class="mode-switch" role="group" aria-label="Modo de jogo">
-    <button id="modeDailyBtn" class="active" type="button" aria-pressed="true">🌍 Desafio Diário</button>
-    <button id="modeFreeBtn" type="button" aria-pressed="false">♾️ Sem Limites</button>
+  <div class="mode-switch" role="group" aria-label="Modo de jogo" data-i18n-aria-label="gameMode">
+    <button id="modeDailyBtn" class="active" type="button" aria-pressed="true" data-i18n="dailyMode">🌍 Desafio Diário</button>
+    <button id="modeFreeBtn" type="button" aria-pressed="false" data-i18n="freeMode">♾️ Sem Limites</button>
   </div>
 
   <section id="dailyPanel" class="card" aria-labelledby="dailyHeading">
     <div class="daily-title">
-      <h2 id="dailyHeading">Desafio Global do Dia</h2>
-      <span id="dailyDate" class="daily-date">Conectando ao servidor…</span>
+      <h2 id="dailyHeading" data-i18n="dailyHeading">Desafio Global do Dia</h2>
+      <span id="dailyDate" class="daily-date" data-i18n="connecting">Conectando ao servidor…</span>
     </div>
     <div class="daily-metrics" aria-live="polite">
-      <div class="metric"><strong id="globalParticipants">—</strong><span>Participantes</span></div>
-      <div class="metric"><strong id="globalCompleted">—</strong><span>Acertaram</span></div>
-      <div class="metric"><strong id="globalAvgAttempts">—</strong><span>Média de tentativas*</span></div>
-      <div class="metric"><strong id="globalAvgTime">—</strong><span>Tempo médio*</span></div>
+      <div class="metric"><strong id="globalParticipants">—</strong><span data-i18n="participants">Participantes</span></div>
+      <div class="metric"><strong id="globalCompleted">—</strong><span data-i18n="completed">Acertaram</span></div>
+      <div class="metric"><strong id="globalAvgAttempts">—</strong><span data-i18n="avgAttempts">Média de tentativas*</span></div>
+      <div class="metric"><strong id="globalAvgTime">—</strong><span data-i18n="avgTime">Tempo médio*</span></div>
     </div>
     <div class="daily-foot">
       <div>
-        <div id="dailyState" class="daily-state" aria-live="polite">Carregando desafio diário…</div>
-        <div class="daily-personal" id="dailyPersonal">Todos recebem a mesma munição. A troca ocorre à meia-noite UTC (21h em Brasília).</div>
+        <div id="dailyState" class="daily-state" aria-live="polite" data-i18n="loadingDaily">Carregando desafio diário…</div>
+        <div class="daily-personal" id="dailyPersonal" data-i18n="dailyInfo">Todos recebem a mesma munição. A troca ocorre à meia-noite UTC (21h em Brasília).</div>
       </div>
-      <button id="startDailyBtn" type="button" disabled>Carregando…</button>
+      <button id="startDailyBtn" type="button" disabled data-i18n="loading">Carregando…</button>
     </div>
-    <p class="legend">* As médias consideram somente quem acertou o desafio. Participantes são jogadores que iniciaram a rodada. O desafio muda diariamente às 00:00 UTC (21:00 em Brasília no dia anterior).</p>
+    <p class="legend" data-i18n="dailyFootnote">* As médias consideram somente quem acertou o desafio. Participantes são jogadores que iniciaram a rodada. O desafio muda diariamente às 00:00 UTC (21:00 em Brasília no dia anterior).</p>
   </section>
 
   <div id="gameArea" hidden>
     <div class="card">
-      <label class="filter-label" for="inp">Encontre e selecione uma munição</label>
+      <label class="filter-label" for="inp" data-i18n="searchLabel">Encontre e selecione uma munição</label>
       <div class="filter-row">
-        <input id="inp" type="search" placeholder="Buscar pelo nome ou calibre…" autocomplete="off" aria-label="Buscar munição pelo nome ou calibre">
-        <select id="caliberFilter" aria-label="Filtrar por calibre"><option value="">Todos os calibres</option></select>
-        <button id="clearFilters" class="sec" type="button">Limpar</button>
+        <input id="inp" type="search" placeholder="Buscar pelo nome ou calibre…" data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-label="Buscar munição pelo nome ou calibre" data-i18n-aria-label="searchAria">
+        <select id="caliberFilter" aria-label="Filtrar por calibre" data-i18n-aria-label="caliberAria"><option value="" data-i18n="allCalibers">Todos os calibres</option></select>
+        <button id="clearFilters" class="sec" type="button" data-i18n="clear">Limpar</button>
       </div>
       <div class="picker-head">
         <span id="matchCount"><b>0</b> munições encontradas</span>
-        <span id="pickerHint">Clique em uma munição para selecioná-la.</span>
+        <span id="pickerHint" data-i18n="pickerHint">Clique em uma munição para selecioná-la.</span>
       </div>
-      <div id="ammoOptions" class="ammo-options" role="listbox" aria-label="Munições disponíveis"></div>
+      <div id="ammoOptions" class="ammo-options" role="listbox" aria-label="Munições disponíveis" data-i18n-aria-label="ammoOptionsAria"></div>
       <div class="row action-row">
-        <button id="go" type="button">Chutar</button>
-        <button id="new" class="sec" type="button" hidden>Nova rodada</button>
+        <button id="go" type="button" data-i18n="guess">Chutar</button>
+        <button id="new" class="sec" type="button" hidden data-i18n="newRound">Nova rodada</button>
       </div>
       <p class="msg" id="msg" aria-live="polite"></p>
-      <p class="legend">Verde = igual. Vermelho = diferente; ↑ o valor secreto é maior, ↓ é menor. — = dado não informado pela fonte.</p>
+      <p class="legend" data-i18n="guessLegend">Verde = igual. Vermelho = diferente; ↑ o valor secreto é maior, ↓ é menor. — = dado não informado pela fonte.</p>
     </div>
 
     <div class="card">
       <div class="stats">
-        <span>Tentativas: <b id="tries">0</b></span>
-        <span id="freeWinsWrap">Vitórias: <b id="wins">0</b></span>
-        <span id="freeStreakWrap">Sequência: <b id="streak">0</b></span>
-        <span id="freeBestWrap">Melhor: <b id="best">–</b></span>
-        <span id="dailyTimerWrap" hidden>Seu tempo: <b id="dailyTimer">00:00</b></span>
+        <span><span data-i18n="attempts">Tentativas:</span> <b id="tries">0</b></span>
+        <span id="freeWinsWrap"><span data-i18n="wins">Vitórias:</span> <b id="wins">0</b></span>
+        <span id="freeStreakWrap"><span data-i18n="streak">Sequência:</span> <b id="streak">0</b></span>
+        <span id="freeBestWrap"><span data-i18n="best">Melhor:</span> <b id="best">–</b></span>
+        <span id="dailyTimerWrap" hidden><span data-i18n="yourTime">Seu tempo:</span> <b id="dailyTimer">00:00</b></span>
       </div>
     </div>
 
     <div class="card scroll">
       <table>
-        <thead><tr><th style="text-align:left">Munição</th><th>Calibre</th><th>Dano</th><th>Penetração</th><th>Fragmentação</th><th>Velocidade (m/s)</th></tr></thead>
+        <thead><tr><th style="text-align:left" data-i18n="ammo">Munição</th><th data-i18n="caliber">Calibre</th><th data-i18n="damage">Dano</th><th data-i18n="penetration">Penetração</th><th data-i18n="fragmentation">Fragmentação</th><th data-i18n="velocity">Velocidade (m/s)</th></tr></thead>
         <tbody id="body"></tbody>
       </table>
     </div>
   </div>
 
-  <p class="legend">Dados compilados do <a href="https://www.eft-ammo.com/" target="_blank" rel="noopener noreferrer">EFT Ammo</a>. O site fornece Fragmentação (%), não dano na armadura. Em cartuchos de escopeta, 8×50 indica 8 projéteis com 50 de dano cada.</p>
+  <p class="legend"><span data-i18n="footerBefore">Dados compilados do </span><a href="https://www.eft-ammo.com/" target="_blank" rel="noopener noreferrer">EFT Ammo</a><span data-i18n="footerAfter">. O site fornece Fragmentação (%), não dano na armadura. Em cartuchos de escopeta, 8×50 indica 8 projéteis com 50 de dano cada.</span></p>
 </main>
 
 <script>
@@ -335,6 +347,55 @@ var dailyHistory=[];
 var dailyHistoryKey="";
 var dailyClockHandle=null;
 
+var currentLang="pt";
+try{var storedLanguage=localStorage.getItem("ammo-language");if(storedLanguage&&["pt","en","ru"].includes(storedLanguage))currentLang=storedLanguage;}catch(e){}
+
+var I18N = {
+pt:{
+language:"Idioma",subtitle:"Descubra a munição secreta de Escape from Tarkov™ com o mínimo de tentativas. (173 munições)",gameMode:"Modo de jogo",dailyMode:"🌍 Desafio Diário",freeMode:"♾️ Sem Limites",dailyHeading:"Desafio Global do Dia",connecting:"Conectando ao servidor…",participants:"Participantes",completed:"Acertaram",avgAttempts:"Média de tentativas*",avgTime:"Tempo médio*",loadingDaily:"Carregando desafio diário…",dailyInfo:"Todos recebem a mesma munição. A troca ocorre à meia-noite UTC (21h em Brasília).",loading:"Carregando…",dailyFootnote:"* As médias consideram somente quem acertou o desafio. Participantes são jogadores que iniciaram a rodada. O desafio muda diariamente às 00:00 UTC (21:00 em Brasília no dia anterior).",searchLabel:"Encontre e selecione uma munição",searchPlaceholder:"Buscar pelo nome ou calibre…",searchAria:"Buscar munição pelo nome ou calibre",caliberAria:"Filtrar por calibre",allCalibers:"Todos os calibres",clear:"Limpar",matchCount:"{count} de {total} munições",pickerHint:"Clique em uma munição para selecioná-la.",ammoOptionsAria:"Munições disponíveis",noAmmo:"Nenhuma munição encontrada. Tente outro nome ou calibre.",guess:"Chutar",newRound:"Nova rodada",guessLegend:"Verde = igual. Vermelho = diferente; ↑ o valor secreto é maior, ↓ é menor. — = dado não informado pela fonte.",attempts:"Tentativas:",wins:"Vitórias:",streak:"Sequência:",best:"Melhor:",yourTime:"Seu tempo:",ammo:"Munição",caliber:"Calibre",damage:"Dano",penetration:"Penetração",fragmentation:"Fragmentação",velocity:"Velocidade (m/s)",footerBefore:"Dados compilados do ",footerAfter:". O site fornece Fragmentação (%), não dano na armadura. Em cartuchos de escopeta, 8×50 indica 8 projéteis com 50 de dano cada.",dailyStatusConnecting:"Conectando ao desafio diário…",dailyStatusRegistering:"Registrando sua participação…",dailyStatusReady:"O desafio de hoje está pronto. Todos jogam com a mesma munição.",dailyStatusStarted:"Você já começou. Continue de onde parou.",dailyStatusCompleted:"Você já descobriu a munição de hoje!",dailyButtonLoading:"Carregando…",dailyButtonRetry:"Tentar novamente",dailyButtonStart:"Iniciar desafio",dailyButtonContinue:"Continuar desafio",dailyButtonSeeResult:"Ver meu resultado",dailyPersonalActive:"Suas tentativas: {attempts} · Seu progresso fica salvo neste navegador/conta.",dailyPersonalCompleted:"Suas tentativas: {attempts} · Você concluiu este desafio.",dailyPersonalNotStarted:"Ainda não iniciado. Todos recebem a mesma munição secreta.",dailyDate:"Desafio de {date} · troca em {duration}",dailyNext:"Desafio de {date} · próximo em {duration}",searchNoExact:"Selecione uma munição na lista ou digite o nome completo.",selectedAmmo:"Munição selecionada: {ammo}",historyMissing:"Você já fez {count} tentativa(s) anterior(es) cujo histórico visual não está salvo neste navegador.",guessChecking:"Conferindo seu palpite no servidor…",dailyAlreadyCompleted:"Você já concluiu o desafio de hoje.",dailyCorrectOne:"Acertou! Você descobriu a munição em 1 tentativa.",dailyCorrectMany:"Acertou! Você descobriu a munição em {attempts} tentativas.",dailyWrong:"Ainda não é essa munição. Tente novamente!",dailyGuessError:"Não foi possível registrar o palpite: {error}",freeCorrectOne:"Acertou! Era {ammo} em 1 tentativa.",freeCorrectMany:"Acertou! Era {ammo} em {attempts} tentativas.",dailyLoadError:"Não foi possível carregar o desafio: {error}",dailyStartError:"Erro ao iniciar: {error}",configureSupabase:"Configure a URL do projeto e a chave Publishable no início do arquivo HTML.",supabaseLibrary:"Não foi possível carregar a biblioteca do Supabase. Verifique sua conexão com a internet.",anonymousSessionError:"Não foi possível criar a sessão anônima. Confira se Anonymous Sign-Ins está habilitado no Supabase. {error}",noSession:"O Supabase não retornou uma sessão de jogador.",edgeFunctionError:"Falha ao chamar a Edge Function.",edgeFunctionHint:" (confira se a função ammo-guesser-api foi implantada)"
+},
+en:{
+language:"Language",subtitle:"Guess the secret Escape from Tarkov™ ammo in as few attempts as possible. (173 ammo types)",gameMode:"Game mode",dailyMode:"🌍 Daily Challenge",freeMode:"♾️ Endless Mode",dailyHeading:"Global Daily Challenge",connecting:"Connecting to server…",participants:"Participants",completed:"Completed",avgAttempts:"Average attempts*",avgTime:"Average time*",loadingDaily:"Loading daily challenge…",dailyInfo:"Everyone gets the same secret ammo. It changes at 00:00 UTC.",loading:"Loading…",dailyFootnote:"* Averages include only players who solved the challenge. Participants are players who started a round. The challenge resets daily at 00:00 UTC.",searchLabel:"Find and select an ammo type",searchPlaceholder:"Search by name or caliber…",searchAria:"Search ammo by name or caliber",caliberAria:"Filter by caliber",allCalibers:"All calibers",clear:"Clear",matchCount:"{count} of {total} ammo types",pickerHint:"Click an ammo type to select it.",ammoOptionsAria:"Available ammo",noAmmo:"No ammo found. Try another name or caliber.",guess:"Guess",newRound:"New round",guessLegend:"Green = match. Red = different; ↑ the secret value is higher, ↓ it is lower. — = data not provided by the source.",attempts:"Attempts:",wins:"Wins:",streak:"Streak:",best:"Best:",yourTime:"Your time:",ammo:"Ammo",caliber:"Caliber",damage:"Damage",penetration:"Penetration",fragmentation:"Fragmentation",velocity:"Velocity (m/s)",footerBefore:"Data compiled from ",footerAfter:". The source provides Fragmentation (%), not armor damage. For shotgun shells, 8×50 means 8 pellets dealing 50 damage each.",dailyStatusConnecting:"Connecting to the daily challenge…",dailyStatusRegistering:"Registering your participation…",dailyStatusReady:"Today's challenge is ready. Everyone gets the same secret ammo.",dailyStatusStarted:"You've already started. Pick up where you left off.",dailyStatusCompleted:"You've already found today's ammo!",dailyButtonLoading:"Loading…",dailyButtonRetry:"Try again",dailyButtonStart:"Start challenge",dailyButtonContinue:"Continue challenge",dailyButtonSeeResult:"View my result",dailyPersonalActive:"Your attempts: {attempts} · Your progress is saved in this browser/account.",dailyPersonalCompleted:"Your attempts: {attempts} · You completed this challenge.",dailyPersonalNotStarted:"Not started yet. Everyone gets the same secret ammo.",dailyDate:"Challenge {date} · resets in {duration}",dailyNext:"Challenge {date} · next in {duration}",searchNoExact:"Select an ammo type from the list or enter its full name.",selectedAmmo:"Selected ammo: {ammo}",historyMissing:"You already made {count} previous attempt(s), but their visual history is not saved in this browser.",guessChecking:"Checking your guess on the server…",dailyAlreadyCompleted:"You've already completed today's challenge.",dailyCorrectOne:"Correct! You found the ammo in 1 attempt.",dailyCorrectMany:"Correct! You found the ammo in {attempts} attempts.",dailyWrong:"Not the right ammo yet. Try again!",dailyGuessError:"Could not submit your guess: {error}",freeCorrectOne:"Correct! It was {ammo}. You found it in 1 attempt.",freeCorrectMany:"Correct! It was {ammo}. You found it in {attempts} attempts.",dailyLoadError:"Could not load the challenge: {error}",dailyStartError:"Could not start: {error}",configureSupabase:"Set the project URL and Publishable key at the top of the HTML file.",supabaseLibrary:"Could not load the Supabase library. Check your internet connection.",anonymousSessionError:"Could not create an anonymous session. Make sure Anonymous Sign-Ins is enabled in Supabase. {error}",noSession:"Supabase did not return a player session.",edgeFunctionError:"Failed to call the Edge Function.",edgeFunctionHint:" (check whether the ammo-guesser-api function has been deployed)"
+},
+ru:{
+language:"Язык",subtitle:"Угадайте секретный тип боеприпаса Escape from Tarkov™ за минимальное число попыток. (173 типа)",gameMode:"Режим игры",dailyMode:"🌍 Ежедневное испытание",freeMode:"♾️ Без ограничений",dailyHeading:"Глобальное испытание дня",connecting:"Подключение к серверу…",participants:"Участники",completed:"Угадали",avgAttempts:"Среднее число попыток*",avgTime:"Среднее время*",loadingDaily:"Загрузка ежедневного испытания…",dailyInfo:"У всех игроков один и тот же секретный боеприпас. Он меняется в 00:00 UTC.",loading:"Загрузка…",dailyFootnote:"* Средние значения учитывают только игроков, угадавших ответ. Участники — игроки, начавшие раунд. Испытание обновляется ежедневно в 00:00 UTC.",searchLabel:"Найдите и выберите боеприпас",searchPlaceholder:"Поиск по названию или калибру…",searchAria:"Поиск боеприпасов по названию или калибру",caliberAria:"Фильтр по калибру",allCalibers:"Все калибры",clear:"Очистить",matchCount:"{count} из {total} типов боеприпасов",pickerHint:"Нажмите на боеприпас, чтобы выбрать его.",ammoOptionsAria:"Доступные боеприпасы",noAmmo:"Боеприпасы не найдены. Попробуйте другое название или калибр.",guess:"Угадать",newRound:"Новый раунд",guessLegend:"Зелёный = совпадение. Красный = отличие; ↑ секретное значение больше, ↓ меньше. — = источник не указал данные.",attempts:"Попытки:",wins:"Победы:",streak:"Серия:",best:"Рекорд:",yourTime:"Ваше время:",ammo:"Боеприпас",caliber:"Калибр",damage:"Урон",penetration:"Пробитие",fragmentation:"Фрагментация",velocity:"Скорость (м/с)",footerBefore:"Данные собраны с сайта ",footerAfter:". Источник указывает фрагментацию (%), а не урон по броне. Для дробовых патронов 8×50 означает 8 дробин с уроном 50 каждая.",dailyStatusConnecting:"Подключение к ежедневному испытанию…",dailyStatusRegistering:"Регистрация участия…",dailyStatusReady:"Сегодняшнее испытание готово. У всех игроков один и тот же боеприпас.",dailyStatusStarted:"Вы уже начали. Продолжайте с того места, где остановились.",dailyStatusCompleted:"Вы уже отгадали сегодняшний боеприпас!",dailyButtonLoading:"Загрузка…",dailyButtonRetry:"Повторить",dailyButtonStart:"Начать испытание",dailyButtonContinue:"Продолжить испытание",dailyButtonSeeResult:"Посмотреть результат",dailyPersonalActive:"Ваши попытки: {attempts} · Прогресс сохранён в этом браузере/аккаунте.",dailyPersonalCompleted:"Ваши попытки: {attempts} · Вы завершили это испытание.",dailyPersonalNotStarted:"Ещё не начато. У всех игроков один и тот же секретный боеприпас.",dailyDate:"Испытание {date} · обновление через {duration}",dailyNext:"Испытание {date} · следующее через {duration}",searchNoExact:"Выберите боеприпас из списка или введите его полное название.",selectedAmmo:"Выбран боеприпас: {ammo}",historyMissing:"Ранее вы сделали {count} попыток, но их история не сохранена в этом браузере.",guessChecking:"Проверка ответа на сервере…",dailyAlreadyCompleted:"Вы уже завершили сегодняшнее испытание.",dailyCorrectOne:"Верно! Вы угадали боеприпас за 1 попытку.",dailyCorrectMany:"Верно! Вы угадали боеприпас за {attempts} попыток.",dailyWrong:"Пока неверно. Попробуйте ещё раз!",dailyGuessError:"Не удалось отправить ответ: {error}",freeCorrectOne:"Верно! Это был боеприпас {ammo}. Вы угадали за 1 попытку.",freeCorrectMany:"Верно! Это был боеприпас {ammo}. Вы угадали за {attempts} попыток.",dailyLoadError:"Не удалось загрузить испытание: {error}",dailyStartError:"Не удалось начать: {error}",configureSupabase:"Укажите URL проекта и Publishable key в начале HTML-файла.",supabaseLibrary:"Не удалось загрузить библиотеку Supabase. Проверьте подключение к интернету.",anonymousSessionError:"Не удалось создать анонимную сессию. Убедитесь, что Anonymous Sign-Ins включён в Supabase. {error}",noSession:"Supabase не вернул сессию игрока.",edgeFunctionError:"Ошибка вызова Edge Function.",edgeFunctionHint:" (проверьте, развернута ли функция ammo-guesser-api)"
+}
+};
+
+var LANGUAGE_LOCALES={pt:"pt-BR",en:"en-US",ru:"ru-RU"};
+function getLocale(){return LANGUAGE_LOCALES[currentLang]||"pt-BR";}
+function t(key,values){
+  var text=(I18N[currentLang]&&I18N[currentLang][key])||I18N.pt[key]||key;
+  if(values)text=text.replace(/\\{(\\w+)\\}/g,function(match,name){return values[name]===undefined?match:String(values[name]);});
+  return text;
+}
+var dailyStatusState={key:"loadingDaily",values:null};
+var dailyButtonState={key:"loading",values:null};
+var currentMessage=null;
+function setDailyStatus(key,values){dailyStatusState={key:key,values:values||null};renderDailyStatus();}
+function setDailyStatusRaw(key,error){setDailyStatus(key,{error:error&&error.message?error.message:String(error)});}
+function renderDailyStatus(){if(dailyStatusState)$("dailyState").textContent=t(dailyStatusState.key,dailyStatusState.values||{});}
+function setDailyButton(key){dailyButtonState={key:key};renderDailyButton();}
+function renderDailyButton(){if(dailyButtonState)$("startDailyBtn").textContent=t(dailyButtonState.key);}
+function setMessage(key,values){currentMessage=key?{key:key,values:values||null}:null;renderMessage();}
+function setMessageRaw(value){currentMessage={raw:String(value)};renderMessage();}
+function renderMessage(){$("msg").textContent=!currentMessage?"":(currentMessage.raw!==undefined?currentMessage.raw:t(currentMessage.key,currentMessage.values||{}));}
+function applyLanguage(lang){
+  if(!I18N[lang])lang="pt";
+  currentLang=lang;
+  try{localStorage.setItem("ammo-language",lang);}catch(e){}
+  document.documentElement.lang=lang==="pt"?"pt-BR":lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){el.placeholder=t(el.getAttribute("data-i18n-placeholder"));});
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(function(el){el.setAttribute("aria-label",t(el.getAttribute("data-i18n-aria-label")));});
+  document.querySelectorAll("[data-lang]").forEach(function(button){var active=button.getAttribute("data-lang")===lang;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
+  renderDailyStatus();renderDailyButton();renderMessage();
+  if($("caliberFilter").options.length)$("caliberFilter").options[0].textContent=t("allCalibers");
+  setDailyStats(dailyState&&dailyState.stats?dailyState.stats:{});
+  if(dailyState)updateDailyHeader();
+  renderAmmoPicker();
+  if(dailyState)updateDailyTimer();
+}
 function load(){try{var r=localStorage.getItem("ammo-stats");if(r){var parsed=JSON.parse(r);if(parsed&&typeof parsed==="object")st={w:Number(parsed.w)||0,s:Number(parsed.s)||0,b:Number.isFinite(Number(parsed.b))?Number(parsed.b):null};}}catch(e){}}
 function save(){try{localStorage.setItem("ammo-stats",JSON.stringify(st));}catch(e){}}
 function paintStats(){$("tries").textContent=tries;$("wins").textContent=st.w;$("streak").textContent=st.s;$("best").textContent=st.b||"–";}
@@ -342,16 +403,16 @@ function paintStats(){$("tries").textContent=tries;$("wins").textContent=st.w;$(
 function normalizeText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function setupCaliberFilter(){
   var calibers=Array.from(new Set(AMMO.map(function(a){return a.c;})));
-  calibers.sort(function(a,b){return a.localeCompare(b,"pt-BR",{numeric:true,sensitivity:"base"});});
+  calibers.sort(function(a,b){return a.localeCompare(b,getLocale(),{numeric:true,sensitivity:"base"});});
   calibers.forEach(function(caliber){var option=document.createElement("option");option.value=caliber;option.textContent=caliber;$("caliberFilter").appendChild(option);});
 }
 function renderAmmoPicker(){
   var query=normalizeText($("inp").value),caliber=$("caliberFilter").value;
   var results=AMMO.filter(function(a){return (!query||normalizeText(a.n+" "+a.c).includes(query))&&(!caliber||a.c===caliber);});
-  results.sort(function(a,b){var byCaliber=a.c.localeCompare(b.c,"pt-BR",{numeric:true,sensitivity:"base"});return byCaliber||a.n.localeCompare(b.n,"pt-BR",{numeric:true,sensitivity:"base"});});
+  results.sort(function(a,b){var byCaliber=a.c.localeCompare(b.c,getLocale(),{numeric:true,sensitivity:"base"});return byCaliber||a.n.localeCompare(b.n,getLocale(),{numeric:true,sensitivity:"base"});});
   var list=$("ammoOptions");list.innerHTML="";
-  $("matchCount").innerHTML="<b>"+results.length+"</b> de "+AMMO.length+" munições";
-  if(!results.length){var empty=document.createElement("div");empty.className="no-results";empty.textContent="Nenhuma munição encontrada. Tente outro nome ou calibre.";list.appendChild(empty);return;}
+  $("matchCount").textContent=t("matchCount",{count:results.length.toLocaleString(getLocale()),total:AMMO.length.toLocaleString(getLocale())});
+  if(!results.length){var empty=document.createElement("div");empty.className="no-results";empty.textContent=t("noAmmo");list.appendChild(empty);return;}
   results.forEach(function(a){
     var option=document.createElement("button");option.type="button";option.className="ammo-option";option.setAttribute("role","option");
     var selected=$("inp").value.trim().toLowerCase()===a.n.toLowerCase();option.setAttribute("aria-selected",String(selected));if(selected)option.classList.add("selected");
@@ -366,15 +427,15 @@ function formatDuration(totalSeconds){
 }
 function setDailyStats(stats){
   stats=stats||{};
-  $("globalParticipants").textContent=Number(stats.participants||0).toLocaleString("pt-BR");
-  $("globalCompleted").textContent=Number(stats.completed||0).toLocaleString("pt-BR");
-  $("globalAvgAttempts").textContent=stats.average_attempts===null||stats.average_attempts===undefined?"—":Number(stats.average_attempts).toLocaleString("pt-BR",{maximumFractionDigits:1});
+  $("globalParticipants").textContent=Number(stats.participants||0).toLocaleString(getLocale());
+  $("globalCompleted").textContent=Number(stats.completed||0).toLocaleString(getLocale());
+  $("globalAvgAttempts").textContent=stats.average_attempts===null||stats.average_attempts===undefined?"—":Number(stats.average_attempts).toLocaleString(getLocale(),{maximumFractionDigits:1});
   $("globalAvgTime").textContent=stats.average_seconds===null||stats.average_seconds===undefined?"—":formatDuration(stats.average_seconds);
 }
 function supabaseConfigured(){return !SUPABASE_URL.includes("COLE_AQUI")&&!SUPABASE_PUBLISHABLE_KEY.includes("COLE_AQUI")&&SUPABASE_URL.startsWith("https://")&&SUPABASE_PUBLISHABLE_KEY.length>10;}
 function getSupabaseClient(){
-  if(!supabaseConfigured())throw new Error("Configure a URL do projeto e a chave Publishable no início do arquivo HTML.");
-  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Não foi possível carregar a biblioteca do Supabase. Verifique sua conexão com a internet.");
+  if(!supabaseConfigured())throw new Error(t("configureSupabase"));
+  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error(t("supabaseLibrary"));
   if(!sbClient)sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   return sbClient;
 }
@@ -387,10 +448,10 @@ async function ensureAnonymousSession(){
   var session=sessionResult.data.session;
   if(!session){
     var signIn=await client.auth.signInAnonymously();
-    if(signIn.error)throw new Error("Não foi possível criar a sessão anônima. Confira se Anonymous Sign-Ins está habilitado no Supabase. "+signIn.error.message);
+    if(signIn.error)throw new Error(t("anonymousSessionError",{error:signIn.error.message}));
     session=signIn.data.session;
   }
-  if(!session||!session.user)throw new Error("O Supabase não retornou uma sessão de jogador.");
+  if(!session||!session.user)throw new Error(t("noSession"));
   playerId=session.user.id;
   return client;
 }
@@ -398,9 +459,9 @@ async function callDailyApi(payload){
   var client=await ensureAnonymousSession();
   var response=await client.functions.invoke("ammo-guesser-api",{body:payload});
   if(response.error){
-    var detail=response.error.message||"Falha ao chamar a Edge Function.";
+    var detail=response.error.message||t("edgeFunctionError");
     try{if(response.error.context){var body=await response.error.context.json();if(body&&body.error)detail=body.details||body.error;}}catch(e){}
-    throw new Error(detail+" (confira se a função ammo-guesser-api foi implantada)");
+    throw new Error(detail+t("edgeFunctionHint"));
   }
   if(response.data&&response.data.error)throw new Error(response.data.details||response.data.error);
   return response.data;
@@ -411,7 +472,7 @@ function loadDailyHistory(){
   dailyHistoryKey=localHistoryKey();dailyHistory=[];
   try{var raw=localStorage.getItem(dailyHistoryKey);if(raw){var data=JSON.parse(raw);if(Array.isArray(data))dailyHistory=data;}}catch(e){}
 }
-function clearGameTable(){$("body").innerHTML="";$("msg").textContent="";}
+function clearGameTable(){$("body").innerHTML="";setMessage(null);}
 function setGameControlsDisabled(disabled){$("inp").disabled=disabled;$("caliberFilter").disabled=disabled;$("clearFilters").disabled=disabled;$("go").disabled=disabled;}
 function applyModeLayout(){
   var isDaily=currentMode==="daily";
@@ -469,21 +530,21 @@ function restoreDailyHistory(){
   clearGameTable();
   dailyHistory.forEach(function(item){var g=AMMO.find(function(a){return a.n===item.name;});if(g&&item.comparison)renderGuessRow(g,item.comparison);});
   if(dailyState&&dailyState.attempts>dailyHistory.length){
-    $("msg").textContent="Você já fez "+(dailyState.attempts-dailyHistory.length)+" tentativa(s) anterior(es) cujo histórico visual não está salvo neste navegador.";
+    setMessage("historyMissing",{count:dailyState.attempts-dailyHistory.length});
   }
 }
 function updateDailyHeader(){
   if(!dailyState)return;
-  $("dailyDate").textContent="Desafio de "+dailyState.challenge_date+" · troca em "+formatDuration((new Date(dailyState.next_reset_at).getTime()-Date.now())/1000);
+  $("dailyDate").textContent=t("dailyDate",{date:dailyState.challenge_date,duration:formatDuration((new Date(dailyState.next_reset_at).getTime()-Date.now())/1000)});
   setDailyStats(dailyState.stats);
-  $("dailyPersonal").textContent=dailyState.started?"Suas tentativas: "+dailyState.attempts+(dailyState.completed?" · Você concluiu este desafio.":" · Seu progresso fica salvo neste navegador/conta."):"Ainda não iniciado. Todos recebem a mesma munição secreta.";
-  if(dailyState.completed){$("dailyState").textContent="Você já descobriu a munição de hoje!";$("startDailyBtn").textContent="Ver meu resultado";}
-  else if(dailyState.started){$("dailyState").textContent="Você já começou. Continue de onde parou.";$("startDailyBtn").textContent="Continuar desafio";}
-  else{$("dailyState").textContent="O desafio de hoje está pronto. Todos jogam com a mesma munição.";$("startDailyBtn").textContent="Iniciar desafio";}
+  $("dailyPersonal").textContent=dailyState.started?(dailyState.completed?t("dailyPersonalCompleted",{attempts:dailyState.attempts}):t("dailyPersonalActive",{attempts:dailyState.attempts})):t("dailyPersonalNotStarted");
+  if(dailyState.completed){setDailyStatus("dailyStatusCompleted");setDailyButton("dailyButtonSeeResult");}
+  else if(dailyState.started){setDailyStatus("dailyStatusStarted");setDailyButton("dailyButtonContinue");}
+  else{setDailyStatus("dailyStatusReady");setDailyButton("dailyButtonStart");}
   $("startDailyBtn").disabled=false;
 }
 async function loadDailyState(){
-  $("dailyState").textContent="Conectando ao desafio diário…";$("startDailyBtn").disabled=true;$("startDailyBtn").textContent="Carregando…";
+  setDailyStatus("dailyStatusConnecting");$("startDailyBtn").disabled=true;setDailyButton("dailyButtonLoading");
   try{
     var data=await callDailyApi({action:"state"});
     dailyState=data;tries=Number(data.attempts||0);over=Boolean(data.completed);
@@ -491,43 +552,43 @@ async function loadDailyState(){
     if(data.started){restoreDailyHistory();$("gameArea").hidden=true;}else{$("gameArea").hidden=true;}
     updateDailyTimer();
   }catch(error){
-    $("dailyState").textContent="Não foi possível carregar o desafio: "+error.message;
-    $("startDailyBtn").textContent="Tentar novamente";$("startDailyBtn").disabled=false;
+    setDailyStatusRaw("dailyLoadError",error);
+    setDailyButton("dailyButtonRetry");$("startDailyBtn").disabled=false;
   }
 }
 async function startDaily(){
   if(dailyState&&dailyState.started){
     $("gameArea").hidden=false;currentMode="daily";applyModeLayout();restoreDailyHistory();setGameControlsDisabled(Boolean(dailyState.completed));renderAmmoPicker();return;
   }
-  $("startDailyBtn").disabled=true;$("dailyState").textContent="Registrando sua participação…";
+  $("startDailyBtn").disabled=true;setDailyStatus("dailyStatusRegistering");setDailyButton("dailyButtonLoading");
   try{
     var data=await callDailyApi({action:"start"});dailyState=data;tries=Number(data.attempts||0);over=Boolean(data.completed);
     loadDailyHistory();updateDailyHeader();restoreDailyHistory();$("gameArea").hidden=false;applyModeLayout();
     setGameControlsDisabled(over);$("new").hidden=true;renderAmmoPicker();updateDailyTimer();
-  }catch(error){$("dailyState").textContent="Erro ao iniciar: "+error.message;$("startDailyBtn").disabled=false;}
+  }catch(error){setDailyStatusRaw("dailyStartError",error);setDailyButton("dailyButtonRetry");$("startDailyBtn").disabled=false;}
 }
 async function guessDaily(g){
-  setGameControlsDisabled(true);$("msg").textContent="Conferindo seu palpite no servidor…";
+  setGameControlsDisabled(true);setMessage("guessChecking");
   try{
     var result=await callDailyApi({action:"guess",ammo_name:g.n});
-    if(result.already_completed){dailyState.completed=true;dailyState.attempts=result.attempts;dailyState.elapsed_seconds=result.elapsed_seconds;over=true;updateDailyHeader();$("msg").textContent="Você já concluiu o desafio de hoje.";setGameControlsDisabled(true);return;}
+    if(result.already_completed){dailyState.completed=true;dailyState.attempts=result.attempts;dailyState.elapsed_seconds=result.elapsed_seconds;over=true;updateDailyHeader();setMessage("dailyAlreadyCompleted");setGameControlsDisabled(true);return;}
     tries=Number(result.attempts||0);dailyState.attempts=tries;dailyState.stats=result.stats||dailyState.stats;
     renderGuessRow(g,result.comparison);
     dailyHistory.push({name:g.n,comparison:result.comparison});saveDailyHistory();
     $("inp").value="";
     if(result.correct){
       over=true;dailyState.completed=true;dailyState.elapsed_seconds=result.elapsed_seconds;
-      $("msg").textContent="Acertou! Você descobriu a munição em "+tries+" tentativa"+(tries===1?".":"s.");
+      setMessage(tries===1?"dailyCorrectOne":"dailyCorrectMany",{attempts:tries});
       document.querySelector("#gameArea .card").classList.add("win");
-      $("dailyState").textContent="Desafio concluído! Obrigado por participar.";
+      setDailyStatus("dailyStatusCompleted");
       setGameControlsDisabled(true);
     }else{
-      $("msg").textContent="Ainda não é essa munição. Tente novamente!";
+      setMessage("dailyWrong");
       setGameControlsDisabled(false);
     }
     updateDailyHeader();paintStats();renderAmmoPicker();updateDailyTimer();
   }catch(error){
-    $("msg").textContent="Não foi possível registrar o palpite: "+error.message;
+    setMessage("dailyGuessError",{error:error.message});
     setGameControlsDisabled(false);
     if(error.message.includes("daily_challenge_not_started")){await loadDailyState();}
   }
@@ -535,16 +596,16 @@ async function guessDaily(g){
 function guessFree(){
   if(over)return;
   var q=$("inp").value.trim().toLowerCase(),g=AMMO.find(function(a){return a.n.toLowerCase()===q;});
-  if(!g){$("msg").textContent="Selecione uma munição na lista ou digite o nome completo.";return;}
+  if(!g){setMessage("searchNoExact");return;}
   tries++;renderGuessRow(g,localComparison(g));$("inp").value="";
-  if(g===secret){over=true;st.w++;st.s++;if(!st.b||tries<st.b)st.b=tries;save();$("msg").textContent="Acertou! Era "+secret.n+" em "+tries+" tentativa"+(tries>1?"s":"")+".";setGameControlsDisabled(true);document.querySelector("#gameArea .card").classList.add("win");}
-  else{$("msg").textContent="";}
+  if(g===secret){over=true;st.w++;st.s++;if(!st.b||tries<st.b)st.b=tries;save();setMessage(tries===1?"freeCorrectOne":"freeCorrectMany",{ammo:secret.n,attempts:tries});setGameControlsDisabled(true);document.querySelector("#gameArea .card").classList.add("win");}
+  else{setMessage(null);}
   paintStats();renderAmmoPicker();
 }
 async function guess(){
   if(over)return;
   var q=$("inp").value.trim().toLowerCase(),g=AMMO.find(function(a){return a.n.toLowerCase()===q;});
-  if(!g){$("msg").textContent="Selecione uma munição na lista ou digite o nome completo.";return;}
+  if(!g){setMessage("searchNoExact");return;}
   if(currentMode==="daily")await guessDaily(g);else guessFree();
 }
 function updateDailyTimer(){
@@ -552,7 +613,7 @@ function updateDailyTimer(){
   var next=new Date(dailyState.next_reset_at).getTime();
   if(Number.isFinite(next)){
     var remaining=Math.max(0,Math.floor((next-Date.now())/1000));
-    $("dailyDate").textContent="Desafio de "+dailyState.challenge_date+" · próximo em "+formatDuration(remaining);
+    $("dailyDate").textContent=t("dailyNext",{date:dailyState.challenge_date,duration:formatDuration(remaining)});
     if(remaining===0&&!dailyRefreshPending){dailyRefreshPending=true;setTimeout(function(){dailyRefreshPending=false;loadDailyState();},1200);}
   }
   if(dailyState.started){
@@ -562,11 +623,12 @@ function updateDailyTimer(){
 }
 var dailyRefreshPending=false;
 
-setupCaliberFilter();load();paintStats();
+setupCaliberFilter();load();paintStats();applyLanguage(currentLang);
+document.querySelectorAll("[data-lang]").forEach(function(button){button.addEventListener("click",function(){applyLanguage(button.getAttribute("data-lang"));});});
 $("inp").addEventListener("input",renderAmmoPicker);
 $("caliberFilter").addEventListener("change",renderAmmoPicker);
-$("ammoOptions").addEventListener("click",function(e){var option=e.target.closest(".ammo-option");if(!option||over)return;$("inp").value=option.dataset.ammo;$("msg").textContent="Munição selecionada: "+option.dataset.ammo;renderAmmoPicker();$("go").focus();});
-$("clearFilters").onclick=function(){$("inp").value="";$("caliberFilter").value="";$("msg").textContent="";renderAmmoPicker();$("inp").focus();};
+$("ammoOptions").addEventListener("click",function(e){var option=e.target.closest(".ammo-option");if(!option||over)return;$("inp").value=option.dataset.ammo;setMessage("selectedAmmo",{ammo:option.dataset.ammo});renderAmmoPicker();$("go").focus();});
+$("clearFilters").onclick=function(){$("inp").value="";$("caliberFilter").value="";setMessage(null);renderAmmoPicker();$("inp").focus();};
 $("go").onclick=guess;
 $("inp").addEventListener("keydown",function(e){if(e.key==="Enter")guess();});
 $("new").onclick=function(){if(currentMode!=="free")return;if(!over&&tries>0){st.s=0;save();}startFreeRound();};
