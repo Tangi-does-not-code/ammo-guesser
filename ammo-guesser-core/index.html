@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<!-- Ammo Guesser is a small, static browser game. The player-facing interface is in Portuguese. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ammo Guesser Tarkov</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1efe6;--card:#fff;--ink:#1d1f1a;--mut:#6b6e62;--line:#d4d1c2;--acc:#8a6d1d;--ok:#3f7d2e;--no:#a63a2f;--okt:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15170f;--card:#1f2217;--ink:#e8e6d6;--mut:#9a9d8a;--line:#383c2b;--acc:#d6b24a;--ok:#4f9a3a;--no:#b8453a}}
+:root[data-theme="dark"]{--bg:#15170f;--card:#1f2217;--ink:#e8e6d6;--mut:#9a9d8a;--line:#383c2b;--acc:#d6b24a;--ok:#4f9a3a;--no:#b8453a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Roboto,sans-serif;min-height:100%}
+main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0;font-size:1.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.sub{color:var(--mut);margin:4px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:200px;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem}
+button{padding:12px 18px;border-radius:8px;border:0;background:var(--acc);color:#15170f;font-weight:700;cursor:pointer;font-size:.95rem}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:not-allowed}
+[hidden]{display:none!important}
+.stats{display:flex;gap:18px;color:var(--mut);font-size:.9rem;flex-wrap:wrap}
+.stats b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px;width:100%;min-width:560px}
+th{font-size:.75rem;text-transform:uppercase;color:var(--mut);text-align:center;padding:4px}
+td{text-align:center;padding:10px 6px;border-radius:6px;background:var(--line);font-weight:600;font-size:.92rem}
+td.name{text-align:left;background:transparent;border:1px solid var(--line)}
+td.ok{background:var(--ok);color:var(--okt)}
+td.no{background:var(--no);color:#fff}
+td.na{background:var(--bg);color:var(--mut);border:1px dashed var(--line)}
+.msg{min-height:1.4em;margin:10px 0 0;font-weight:600}
+.win{border-color:var(--ok)}
+.legend{font-size:.82rem;color:var(--mut);margin-top:8px;line-height:1.45}
+.filter-label{display:block;font-size:.82rem;font-weight:700;color:var(--mut);margin:0 0 6px}
+.filter-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(170px,.75fr) auto;gap:8px;align-items:center}
+.filter-row input,.filter-row select{width:100%;min-width:0;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.picker-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:10px 0 7px;color:var(--mut);font-size:.82rem}
+.picker-head b{color:var(--ink)}
+.ammo-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:230px;overflow-y:auto;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ammo-option{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:9px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);text-align:left;font-size:.82rem;font-weight:600;line-height:1.25}
+.ammo-option:hover{background:var(--card);border-color:var(--line)}
+.ammo-option.selected{background:var(--card);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ammo-option span:first-child{overflow-wrap:anywhere}
+.ammo-option .ammo-caliber{flex:none;color:var(--mut);font-size:.72rem;font-weight:500}
+.no-results{grid-column:1/-1;padding:18px;text-align:center;color:var(--mut);font-size:.88rem}
+.action-row{margin-top:10px}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.mode-switch button{padding:14px 12px}
+.mode-switch button.active{background:var(--acc);color:#15170f}
+.mode-switch button:not(.active){background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.daily-title{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.daily-title h2{font-size:1.15rem;margin:0}
+.daily-date{font-size:.82rem;color:var(--mut)}
+.daily-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.metric{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:12px;min-width:0}
+.metric strong{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric span{display:block;font-size:.75rem;color:var(--mut);margin-top:3px}
+.daily-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.daily-state{font-size:.9rem;font-weight:600;min-height:1.3em}
+.daily-personal{font-size:.82rem;color:var(--mut)}
+@media(max-width:620px){.filter-row{grid-template-columns:1fr}.ammo-options{grid-template-columns:1fr;max-height:250px}.picker-head{align-items:flex-start;flex-direction:column;gap:3px}.daily-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-title{align-items:flex-start;flex-direction:column}.mode-switch button{font-size:.86rem;padding:12px 8px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main>
+  <h1>Ammo Guesser</h1>
+  <p class="sub">Descubra a munição secreta de Escape from Tarkov™ com o mínimo de tentativas. (173 munições)</p>
+
+  <div class="mode-switch" role="group" aria-label="Modo de jogo">
+    <button id="modeDailyBtn" class="active" type="button" aria-pressed="true">🌍 Desafio Diário</button>
+    <button id="modeFreeBtn" type="button" aria-pressed="false">♾️ Sem Limites</button>
+  </div>
+
+  <section id="dailyPanel" class="card" aria-labelledby="dailyHeading">
+    <div class="daily-title">
+      <h2 id="dailyHeading">Desafio Global do Dia</h2>
+      <span id="dailyDate" class="daily-date">Conectando ao servidor…</span>
+    </div>
+    <div class="daily-metrics" aria-live="polite">
+      <div class="metric"><strong id="globalParticipants">—</strong><span>Participantes</span></div>
+      <div class="metric"><strong id="globalCompleted">—</strong><span>Acertaram</span></div>
+      <div class="metric"><strong id="globalAvgAttempts">—</strong><span>Média de tentativas*</span></div>
+      <div class="metric"><strong id="globalAvgTime">—</strong><span>Tempo médio*</span></div>
+    </div>
+    <div class="daily-foot">
+      <div>
+        <div id="dailyState" class="daily-state" aria-live="polite">Carregando desafio diário…</div>
+        <div class="daily-personal" id="dailyPersonal">Todos recebem a mesma munição. A troca ocorre à meia-noite UTC (21h em Brasília).</div>
+      </div>
+      <button id="startDailyBtn" type="button" disabled>Carregando…</button>
+    </div>
+    <p class="legend">* As médias consideram somente quem acertou o desafio. Participantes são jogadores que iniciaram a rodada. O desafio muda diariamente às 00:00 UTC (21:00 em Brasília no dia anterior).</p>
+  </section>
+
+  <div id="gameArea" hidden>
+    <div class="card">
+      <label class="filter-label" for="inp">Encontre e selecione uma munição</label>
+      <div class="filter-row">
+        <input id="inp" type="search" placeholder="Buscar pelo nome ou calibre…" autocomplete="off" aria-label="Buscar munição pelo nome ou calibre">
+        <select id="caliberFilter" aria-label="Filtrar por calibre"><option value="">Todos os calibres</option></select>
+        <button id="clearFilters" class="sec" type="button">Limpar</button>
+      </div>
+      <div class="picker-head">
+        <span id="matchCount"><b>0</b> munições encontradas</span>
+        <span id="pickerHint">Clique em uma munição para selecioná-la.</span>
+      </div>
+      <div id="ammoOptions" class="ammo-options" role="listbox" aria-label="Munições disponíveis"></div>
+      <div class="row action-row">
+        <button id="go" type="button">Chutar</button>
+        <button id="new" class="sec" type="button" hidden>Nova rodada</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="legend">Verde = igual. Vermelho = diferente; ↑ o valor secreto é maior, ↓ é menor. — = dado não informado pela fonte.</p>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <span>Tentativas: <b id="tries">0</b></span>
+        <span id="freeWinsWrap">Vitórias: <b id="wins">0</b></span>
+        <span id="freeStreakWrap">Sequência: <b id="streak">0</b></span>
+        <span id="freeBestWrap">Melhor: <b id="best">–</b></span>
+        <span id="dailyTimerWrap" hidden>Seu tempo: <b id="dailyTimer">00:00</b></span>
+      </div>
+    </div>
+
+    <div class="card scroll">
+      <table>
+        <thead><tr><th style="text-align:left">Munição</th><th>Calibre</th><th>Dano</th><th>Penetração</th><th>Fragmentação</th><th>Velocidade (m/s)</th></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="legend">Dados compilados do <a href="https://www.eft-ammo.com/" target="_blank" rel="noopener noreferrer">EFT Ammo</a>. O site fornece Fragmentação (%), não dano na armadura. Em cartuchos de escopeta, 8×50 indica 8 projéteis com 50 de dano cada.</p>
+</main>
+
+<script>
+// Supabase connection details. These two values are safe to use in browser code.
+// Copy the Project URL and Publishable key from your Supabase project settings.
+// Please do not put a Secret key or service_role key in this file.
+const SUPABASE_URL = "https://nfphamtgtpwsvumgsayu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C67LTF64tOJ_O3tVRjtfaQ_EpDKCv5W";
+
+// The ammo list lives in this file, so the game can still load its free-play mode
+// without making a request to the backend. The daily challenge uses the Supabase API.
+var AMMO = [
+  {n:"12/70 5.25mm Buckshot",c:"12/70",d:37,p:1,f:0,v:330,pellets:8},
+  {n:"12/70 8.5mm Magnum Buckshot",c:"12/70",d:50,p:2,f:0,v:385,pellets:8},
+  {n:"12/70 6.5mm Express Buckshot",c:"12/70",d:35,p:3,f:0,v:430,pellets:9},
+  {n:"12/70 7mm Buckshot",c:"12/70",d:39,p:3,f:0,v:415,pellets:8},
+  {n:"12/70 Piranha",c:"12/70",d:25,p:24,f:0,v:310,pellets:10},
+  {n:"12/70 Flechette",c:"12/70",d:25,p:31,f:0,v:320,pellets:8},
+  {n:"12/70 RIP Slug",c:"12/70",d:265,p:2,f:100,v:410},
+  {n:"12/70 Superformance HP Slug",c:"12/70",d:220,p:5,f:39,v:594},
+  {n:"12/70 Grizzly 40 Slug",c:"12/70",d:190,p:12,f:12,v:390},
+  {n:"12/70 Copper Sabot HP Slug",c:"12/70",d:206,p:14,f:38,v:442},
+  {n:"20/70 5.6mm Buckshot",c:"20/70",d:26,p:1,f:0,v:340,pellets:8},
+  {n:"20/70 6.2mm Buckshot",c:"20/70",d:22,p:2,f:0,v:410,pellets:8},
+  {n:"20/70 7.5mm Buckshot",c:"20/70",d:25,p:3,f:0,v:430,pellets:8},
+  {n:"20/70 7.3mm Buckshot",c:"20/70",d:23,p:3,f:0,v:475,pellets:9},
+  {n:"20/70 Devastator Slug",c:"20/70",d:198,p:5,f:100,v:405},
+  {n:"20/70 Poleva-3 Slug",c:"20/70",d:120,p:14,f:20,v:425},
+  {n:"20/70 Star Slug",c:"20/70",d:154,p:16,f:10,v:415},
+  {n:"20/70 Poleva-6U Slug",c:"20/70",d:135,p:17,f:15,v:445},
+  {n:"20/70 Flechette",c:"20/70",d:20,p:24,f:0,v:400,pellets:8},
+  {n:"20/70 Dangerous Game Slug",c:"20/70",d:143,p:25,f:3,v:476},
+  {n:"20/70 TSS Armor Piercing Slug",c:"20/70",d:155,p:30,f:2,v:482},
+  {n:"23x75 Shrapnel-25 Buckshot",c:"23x75",d:78,p:10,f:0,v:375,pellets:8},
+  {n:"23x75 Shrapnel-10 Buckshot",c:"23x75",d:87,p:11,f:0,v:270,pellets:8},
+  {n:"23x75 Barrikada Slug",c:"23x75",d:192,p:39,f:20,v:420},
+  {n:"9x18 PM SP8 Gzh",c:"9x18",d:67,p:1,f:60,v:250},
+  {n:"9x18 PM SP7 Gzh",c:"9x18",d:77,p:2,f:2,v:420},
+  {n:"9x18 PM PSV",c:"9x18",d:69,p:3,f:40,v:280},
+  {n:"9x18 PM P Gzh",c:"9x18",d:50,p:5,f:25,v:302},
+  {n:"9x18 PM PSO Gzh",c:"9x18",d:54,p:5,f:35,v:315},
+  {n:"9x18 PM PS GS PPO",c:"9x18",d:55,p:6,f:25,v:330},
+  {n:"9x18 PM PRS GS",c:"9x18",d:58,p:6,f:30,v:302},
+  {n:"9x18 PM PPE Gzh",c:"9x18",d:61,p:7,f:35,v:297},
+  {n:"9x18 PM PPT Gzh Tracer",c:"9x18",d:59,p:8,f:17,v:301},
+  {n:"9x18 PM PST Gzh",c:"9x18",d:50,p:12,f:20,v:298},
+  {n:"9x18 PM RG028 Gzh",c:"9x18",d:65,p:13,f:2,v:330},
+  {n:"9x18 PM BZHT Gzh",c:"9x18",d:53,p:18,f:17,v:325},
+  {n:"9x18 PMM PSTM Gzh",c:"9x18",d:58,p:24,f:17,v:420},
+  {n:"9x18 PM PBM Gzh",c:"9x18",d:40,p:28,f:16,v:519},
+  {n:"7.62x25 TT LRNPC",c:"7.62x25",d:66,p:7,f:35,v:385},
+  {n:"7.62x25 TT LRN",c:"7.62x25",d:64,p:8,f:35,v:375},
+  {n:"7.62x25 TT FMJ43",c:"7.62x25",d:60,p:11,f:25,v:427},
+  {n:"7.62x25 TT AKBS",c:"7.62x25",d:58,p:12,f:25,v:425},
+  {n:"7.62x25 TT P GL",c:"7.62x25",d:58,p:14,f:25,v:430},
+  {n:"7.62x25 TT PT Gzh Tracer",c:"7.62x25",d:55,p:18,f:17,v:415},
+  {n:"7.62x25 TT PST Gzh",c:"7.62x25",d:50,p:25,f:20,v:430},
+  {n:"9x19 RIP",c:"9x19",d:102,p:2,f:100,v:381},
+  {n:"9x19 QuakeMaker",c:"9x19",d:85,p:8,f:10,v:290},
+  {n:"9x19 PSO Gzh",c:"9x19",d:59,p:10,f:25,v:340},
+  {n:"9x19 Luger CCI",c:"9x19",d:70,p:10,f:25,v:420},
+  {n:"9x19 T Gzh Tracer",c:"9x19",d:58,p:14,f:15,v:365},
+  {n:"9x19 M882",c:"9x19",d:56,p:18,f:20,v:385},
+  {n:"9x19 PST Gzh",c:"9x19",d:54,p:20,f:15,v:457},
+  {n:"9x19 AP 6.3",c:"9x19",d:52,p:30,f:5,v:392},
+  {n:"9x19 PBP Gzh",c:"9x19",d:44,p:39,f:5,v:560},
+  {n:".45 ACP RIP",c:".45 ACP",d:130,p:3,f:100,v:293},
+  {n:".45 ACP Hydra-Shok",c:".45 ACP",d:100,p:13,f:50,v:274},
+  {n:".45 ACP Lasermatch FMJ Tracer",c:".45 ACP",d:76,p:19,f:1,v:290},
+  {n:".45 ACP Match FMJ",c:".45 ACP",d:72,p:25,f:1,v:340},
+  {n:".45 ACP AP",c:".45 ACP",d:66,p:38,f:1,v:299},
+  {n:".50 AE JHP",c:".50 AE",d:147,p:12,f:70,v:440},
+  {n:".50 AE Hawk JSP",c:".50 AE",d:122,p:26,f:30,v:465},
+  {n:".50 AE Copper Solid",c:".50 AE",d:94,p:33,f:30,v:460},
+  {n:".50 AE FMJ",c:".50 AE",d:85,p:40,f:1,v:440},
+  {n:"9x21 PE Gzh",c:"9x21",d:80,p:15,f:35,v:415},
+  {n:"9x21 P Gzh",c:"9x21",d:65,p:18,f:30,v:413},
+  {n:"9x21 PS Gzh",c:"9x21",d:59,p:22,f:20,v:410},
+  {n:"9x21 7U4",c:"9x21",d:53,p:27,f:25,v:300},
+  {n:"9x21 BT Gzh Tracer",c:"9x21",d:52,p:32,f:20,v:410},
+  {n:"9x21 7N42",c:"9x21",d:49,p:38,f:10,v:400},
+  {n:".357 Magnum Soft Point",c:".357 Magnum",d:108,p:12,f:20,v:455},
+  {n:".357 Magnum HP",c:".357 Magnum",d:99,p:18,f:60,v:481},
+  {n:".357 Magnum JHP",c:".357 Magnum",d:88,p:24,f:60,v:425},
+  {n:".357 Magnum FMJ",c:".357 Magnum",d:70,p:35,f:1,v:385},
+  {n:"5.7x28 R37.F",c:"5.7x28",d:98,p:8,f:100,v:729},
+  {n:"5.7x28 SS198LF",c:"5.7x28",d:70,p:17,f:80,v:792},
+  {n:"5.7x28 R37.X",c:"5.7x28",d:81,p:11,f:70,v:724},
+  {n:"5.7x28 SS197SR",c:"5.7x28",d:62,p:25,f:50,v:594},
+  {n:"5.7x28 L191 Tracer",c:"5.7x28",d:53,p:33,f:20,v:715},
+  {n:"5.7x28 SB193",c:"5.7x28",d:59,p:27,f:20,v:299},
+  {n:"5.7x28 SS190",c:"5.7x28",d:49,p:37,f:20,v:715},
+  {n:"4.6x30 Action SX",c:"4.6x30",d:65,p:18,f:50,v:690},
+  {n:"4.6x30 Subsonic SX",c:"4.6x30",d:52,p:23,f:20,v:290},
+  {n:"4.6x30 JSP SX",c:"4.6x30",d:46,p:32,f:30,v:579},
+  {n:"4.6x30 FMJ SX",c:"4.6x30",d:43,p:40,f:20,v:620},
+  {n:"4.6x30 AP SX",c:"4.6x30",d:35,p:53,f:10,v:680},
+  {n:"9x39 FMJ",c:"9x39",d:75,p:17,f:30,v:330},
+  {n:"9x39 SP-5 GS",c:"9x39",d:71,p:28,f:20,v:290},
+  {n:"9x39 SPP GS",c:"9x39",d:68,p:35,f:20,v:310},
+  {n:"9x39 PAB-9 GS",c:"9x39",d:62,p:43,f:10,v:320},
+  {n:"9x39 SP-6 GS",c:"9x39",d:60,p:48,f:10,v:305},
+  {n:"9x39 BP GS",c:"9x39",d:58,p:54,f:10,v:295},
+  {n:".366 TKM Geksa",c:".366 TKM",d:110,p:14,f:45,v:550},
+  {n:".366 TKM FMJ",c:".366 TKM",d:98,p:23,f:25,v:580},
+  {n:".366 TKM EKO",c:".366 TKM",d:73,p:30,f:20,v:770},
+  {n:".366 TKM AP-M",c:".366 TKM",d:90,p:42,f:1,v:602},
+  {n:"5.45x39 HP",c:"5.45x39",d:76,p:9,f:35,v:884},
+  {n:"5.45x39 PRS GS",c:"5.45x39",d:70,p:13,f:30,v:866},
+  {n:"5.45x39 SP",c:"5.45x39",d:67,p:15,f:45,v:873},
+  {n:"5.45x39 US GS",c:"5.45x39",d:65,p:17,f:10,v:303},
+  {n:"5.45x39 T GS Tracer",c:"5.45x39",d:59,p:20,f:16,v:883},
+  {n:"5.45x39 FMJ",c:"5.45x39",d:55,p:24,f:25,v:884},
+  {n:"5.45x39 PS GS",c:"5.45x39",d:56,p:28,f:40,v:890},
+  {n:"5.45x39 PP GS",c:"5.45x39",d:51,p:34,f:17,v:886},
+  {n:"5.45x39 BT GS Tracer",c:"5.45x39",d:54,p:37,f:16,v:880},
+  {n:"5.45x39 7N40",c:"5.45x39",d:55,p:42,f:2,v:915},
+  {n:"5.45x39 BP GS",c:"5.45x39",d:48,p:45,f:16,v:890},
+  {n:"5.45x39 BS GS",c:"5.45x39",d:45,p:54,f:17,v:830},
+  {n:"5.45x39 PPBS GS Igolnik",c:"5.45x39",d:37,p:62,f:2,v:905},
+  {n:"5.56x45 Warmageddon",c:"5.56x45",d:88,p:3,f:90,v:936},
+  {n:"5.56x45 HP",c:"5.56x45",d:79,p:7,f:70,v:947},
+  {n:"5.56x45 MK 255 Mod 0 RRLP",c:"5.56x45",d:72,p:11,f:3,v:936},
+  {n:"5.56x45 M856 Tracer",c:"5.56x45",d:60,p:18,f:33,v:874},
+  {n:"5.56x45 FMJ",c:"5.56x45",d:57,p:23,f:50,v:957},
+  {n:"5.56x45 M855",c:"5.56x45",d:54,p:31,f:40,v:922},
+  {n:"5.56x45 MK 318 Mod 0 SOST",c:"5.56x45",d:53,p:33,f:35,v:902},
+  {n:"5.56x45 M856A1 Tracer",c:"5.56x45",d:52,p:38,f:42,v:940},
+  {n:"5.56x45 M855A1",c:"5.56x45",d:49,p:44,f:44,v:945},
+  {n:"5.56x45 M995",c:"5.56x45",d:42,p:53,f:42,v:1013},
+  {n:"5.56x45 SSA AP",c:"5.56x45",d:38,p:57,f:20,v:1013},
+  {n:"5.8x42 DBX95 Tracer",c:"5.8x42",d:57,p:33,f:50,v:910},
+  {n:"5.8x42 DBP191",c:"5.8x42",d:53,p:39,f:50,v:840},
+  {n:"5.8x42 DVX12 Tracer",c:"5.8x42",d:48,p:47,f:50,v:850},
+  {n:"5.8x42 DVC12",c:"5.8x42",d:46,p:52,f:50,v:872},
+  {n:"7.62x39 HP",c:"7.62x39",d:80,p:15,f:40,v:754},
+  {n:"7.62x39 SP",c:"7.62x39",d:68,p:20,f:35,v:772},
+  {n:"7.62x39 FMJ",c:"7.62x39",d:63,p:26,f:30,v:775},
+  {n:"7.62x39 US Gzh",c:"7.62x39",d:56,p:29,f:8,v:301},
+  {n:"7.62x39 T-45M1 Gzh Tracer",c:"7.62x39",d:65,p:30,f:12,v:720},
+  {n:"7.62x39 PS Gzh",c:"7.62x39",d:61,p:35,f:20,v:717},
+  {n:"7.62x39 PP",c:"7.62x39",d:59,p:41,f:15,v:732},
+  {n:"7.62x39 BP Gzh",c:"7.62x39",d:58,p:47,f:12,v:730},
+  {n:"7.62x39 MAI AP",c:"7.62x39",d:53,p:58,f:5,v:875},
+  {n:".300 BLK Blackout Whisper",c:".300 BLK",d:90,p:14,f:35,v:853},
+  {n:".300 BLK Blackout V-Max",c:".300 BLK",d:72,p:20,f:25,v:723},
+  {n:".300 BLK Blackout BCP FMJ",c:".300 BLK",d:60,p:30,f:30,v:605},
+  {n:".300 BLK M62 Tracer",c:".300 BLK",d:54,p:36,f:20,v:442},
+  {n:".300 BLK Blackout CBJ",c:".300 BLK",d:58,p:43,f:15,v:725},
+  {n:".300 BLK Blackout AP",c:".300 BLK",d:51,p:48,f:30,v:635},
+  {n:"7.62x51 Ultra Nosler",c:"7.62x51",d:105,p:15,f:70,v:800},
+  {n:"7.62x51 TCW SP",c:"7.62x51",d:85,p:30,f:35,v:800},
+  {n:"7.62x51 BCP FMJ",c:"7.62x51",d:83,p:37,f:20,v:840},
+  {n:"7.62x51 M62 Tracer",c:"7.62x51",d:82,p:42,f:14,v:820},
+  {n:"7.62x51 M80",c:"7.62x51",d:80,p:43,f:17,v:820},
+  {n:"7.62x51 M80A1",c:"7.62x51",d:75,p:55,f:14,v:929},
+  {n:"7.62x51 M61",c:"7.62x51",d:73,p:60,f:13,v:833},
+  {n:"7.62x51 M993",c:"7.62x51",d:70,p:65,f:13,v:930},
+  {n:"7.62x51 Ball 11 Long Range",c:"7.62x51",d:95,p:63,f:null,v:805},
+  {n:"7.62x54R HP BT Tracer",c:"7.62x54R",d:102,p:26,f:40,v:807},
+  {n:"7.62x54R SP BT Tracer",c:"7.62x54R",d:92,p:31,f:24,v:706},
+  {n:"7.62x54R FMJ",c:"7.62x54R",d:84,p:36,f:20,v:760},
+  {n:"7.62x54R T-46M Gzh Tracer",c:"7.62x54R",d:82,p:41,f:18,v:800},
+  {n:"7.62x54R LPS Gzh",c:"7.62x54R",d:81,p:42,f:18,v:865},
+  {n:"7.62x54R PS Gzh",c:"7.62x54R",d:84,p:45,f:8,v:875},
+  {n:"7.62x54R BT Gzh Tracer",c:"7.62x54R",d:78,p:55,f:8,v:875},
+  {n:"7.62x54R SNB Gzh",c:"7.62x54R",d:75,p:62,f:8,v:875},
+  {n:"7.62x54R BS GS",c:"7.62x54R",d:72,p:70,f:8,v:785},
+  {n:"12.7x55 PS12A",c:"12.7x55",d:165,p:10,f:70,v:870},
+  {n:"12.7x55 PS12",c:"12.7x55",d:115,p:28,f:30,v:300},
+  {n:"12.7x55 PS12B",c:"12.7x55",d:102,p:46,f:30,v:570},
+  {n:".338 Lapua TAC-X",c:".338 Lapua",d:196,p:18,f:50,v:880},
+  {n:".338 Lapua UCW",c:".338 Lapua",d:142,p:32,f:60,v:849},
+  {n:".338 Lapua FMJ",c:".338 Lapua",d:122,p:47,f:20,v:900},
+  {n:".338 Lapua AP",c:".338 Lapua",d:115,p:79,f:13,v:849},
+  {n:".50 BMG HP",c:".50 BMG",d:260,p:34,f:null,v:880},
+  {n:".50 BMG M21 Tracer",c:".50 BMG",d:220,p:45,f:null,v:867},
+  {n:".50 BMG M33",c:".50 BMG",d:190,p:56,f:null,v:887},
+  {n:".50 BMG M903 SLAP",c:".50 BMG",d:160,p:115,f:null,v:1220},
+  {n:".308 Marlin Express ME LOKT",c:".308 Marlin Express",d:96,p:24,f:null,v:838},
+  {n:".308 Marlin Express ME",c:".308 Marlin Express",d:80,p:42,f:null,v:838},
+  {n:"9.3x64 SP",c:"9.3x64",d:129,p:37,f:null,v:697},
+  {n:"9.3x64 FMJ",c:"9.3x64",d:115,p:44,f:null,v:793},
+  {n:"9.3x64 7N33",c:"9.3x64",d:108,p:56,f:null,v:790},
+  {n:"12.7x108 Mounted",c:"12.7x108 (montada)",d:182,p:88,f:17,v:818}
+];
+var COMPARE_KEYS=["d","p","f","v"];
+var secret, tries=0, over=false, st={w:0,s:0,b:null};
+var $=function(i){return document.getElementById(i)};
+var currentMode="daily";
+var freeInitialized=false;
+var sbClient=null;
+var playerId=null;
+var dailyState=null;
+var dailyHistory=[];
+var dailyHistoryKey="";
+var dailyClockHandle=null;
+
+function load(){try{var r=localStorage.getItem("ammo-stats");if(r){var parsed=JSON.parse(r);if(parsed&&typeof parsed==="object")st={w:Number(parsed.w)||0,s:Number(parsed.s)||0,b:Number.isFinite(Number(parsed.b))?Number(parsed.b):null};}}catch(e){}}
+function save(){try{localStorage.setItem("ammo-stats",JSON.stringify(st));}catch(e){}}
+function paintStats(){$("tries").textContent=tries;$("wins").textContent=st.w;$("streak").textContent=st.s;$("best").textContent=st.b||"–";}
+
+function normalizeText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function setupCaliberFilter(){
+  var calibers=Array.from(new Set(AMMO.map(function(a){return a.c;})));
+  calibers.sort(function(a,b){return a.localeCompare(b,"pt-BR",{numeric:true,sensitivity:"base"});});
+  calibers.forEach(function(caliber){var option=document.createElement("option");option.value=caliber;option.textContent=caliber;$("caliberFilter").appendChild(option);});
+}
+function renderAmmoPicker(){
+  var query=normalizeText($("inp").value),caliber=$("caliberFilter").value;
+  var results=AMMO.filter(function(a){return (!query||normalizeText(a.n+" "+a.c).includes(query))&&(!caliber||a.c===caliber);});
+  results.sort(function(a,b){var byCaliber=a.c.localeCompare(b.c,"pt-BR",{numeric:true,sensitivity:"base"});return byCaliber||a.n.localeCompare(b.n,"pt-BR",{numeric:true,sensitivity:"base"});});
+  var list=$("ammoOptions");list.innerHTML="";
+  $("matchCount").innerHTML="<b>"+results.length+"</b> de "+AMMO.length+" munições";
+  if(!results.length){var empty=document.createElement("div");empty.className="no-results";empty.textContent="Nenhuma munição encontrada. Tente outro nome ou calibre.";list.appendChild(empty);return;}
+  results.forEach(function(a){
+    var option=document.createElement("button");option.type="button";option.className="ammo-option";option.setAttribute("role","option");
+    var selected=$("inp").value.trim().toLowerCase()===a.n.toLowerCase();option.setAttribute("aria-selected",String(selected));if(selected)option.classList.add("selected");
+    option.dataset.ammo=a.n;var name=document.createElement("span");name.textContent=a.n;var caliberLabel=document.createElement("span");caliberLabel.className="ammo-caliber";caliberLabel.textContent=a.c;option.appendChild(name);option.appendChild(caliberLabel);option.disabled=over;list.appendChild(option);
+  });
+}
+function formatDuration(totalSeconds){
+  if(totalSeconds===null||totalSeconds===undefined||!Number.isFinite(Number(totalSeconds)))return "—";
+  var sec=Math.max(0,Math.floor(Number(totalSeconds))),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  if(h>0)return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function setDailyStats(stats){
+  stats=stats||{};
+  $("globalParticipants").textContent=Number(stats.participants||0).toLocaleString("pt-BR");
+  $("globalCompleted").textContent=Number(stats.completed||0).toLocaleString("pt-BR");
+  $("globalAvgAttempts").textContent=stats.average_attempts===null||stats.average_attempts===undefined?"—":Number(stats.average_attempts).toLocaleString("pt-BR",{maximumFractionDigits:1});
+  $("globalAvgTime").textContent=stats.average_seconds===null||stats.average_seconds===undefined?"—":formatDuration(stats.average_seconds);
+}
+function supabaseConfigured(){return !SUPABASE_URL.includes("COLE_AQUI")&&!SUPABASE_PUBLISHABLE_KEY.includes("COLE_AQUI")&&SUPABASE_URL.startsWith("https://")&&SUPABASE_PUBLISHABLE_KEY.length>10;}
+function getSupabaseClient(){
+  if(!supabaseConfigured())throw new Error("Configure a URL do projeto e a chave Publishable no início do arquivo HTML.");
+  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Não foi possível carregar a biblioteca do Supabase. Verifique sua conexão com a internet.");
+  if(!sbClient)sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  return sbClient;
+}
+async // Supabase anonymous sign-in gives each browser a player ID without asking for an email.
+// The actual daily challenge answer stays on the server, not in this HTML file.
+async function ensureAnonymousSession(){
+  var client=getSupabaseClient();
+  var sessionResult=await client.auth.getSession();
+  if(sessionResult.error)throw sessionResult.error;
+  var session=sessionResult.data.session;
+  if(!session){
+    var signIn=await client.auth.signInAnonymously();
+    if(signIn.error)throw new Error("Não foi possível criar a sessão anônima. Confira se Anonymous Sign-Ins está habilitado no Supabase. "+signIn.error.message);
+    session=signIn.data.session;
+  }
+  if(!session||!session.user)throw new Error("O Supabase não retornou uma sessão de jogador.");
+  playerId=session.user.id;
+  return client;
+}
+async function callDailyApi(payload){
+  var client=await ensureAnonymousSession();
+  var response=await client.functions.invoke("ammo-guesser-api",{body:payload});
+  if(response.error){
+    var detail=response.error.message||"Falha ao chamar a Edge Function.";
+    try{if(response.error.context){var body=await response.error.context.json();if(body&&body.error)detail=body.details||body.error;}}catch(e){}
+    throw new Error(detail+" (confira se a função ammo-guesser-api foi implantada)");
+  }
+  if(response.data&&response.data.error)throw new Error(response.data.details||response.data.error);
+  return response.data;
+}
+function localHistoryKey(){return "ammo-daily-history:"+playerId+":"+(dailyState?dailyState.challenge_date:"");}
+function saveDailyHistory(){try{if(dailyHistoryKey)localStorage.setItem(dailyHistoryKey,JSON.stringify(dailyHistory));}catch(e){}}
+function loadDailyHistory(){
+  dailyHistoryKey=localHistoryKey();dailyHistory=[];
+  try{var raw=localStorage.getItem(dailyHistoryKey);if(raw){var data=JSON.parse(raw);if(Array.isArray(data))dailyHistory=data;}}catch(e){}
+}
+function clearGameTable(){$("body").innerHTML="";$("msg").textContent="";}
+function setGameControlsDisabled(disabled){$("inp").disabled=disabled;$("caliberFilter").disabled=disabled;$("clearFilters").disabled=disabled;$("go").disabled=disabled;}
+function applyModeLayout(){
+  var isDaily=currentMode==="daily";
+  $("modeDailyBtn").classList.toggle("active",isDaily);$("modeFreeBtn").classList.toggle("active",!isDaily);
+  $("modeDailyBtn").setAttribute("aria-pressed",String(isDaily));$("modeFreeBtn").setAttribute("aria-pressed",String(!isDaily));
+  $("dailyPanel").hidden=!isDaily;$("gameArea").hidden=isDaily?!(dailyState&&dailyState.started):false;
+  $("new").hidden=isDaily;$("freeWinsWrap").hidden=isDaily;$("freeStreakWrap").hidden=isDaily;$("freeBestWrap").hidden=isDaily;$("dailyTimerWrap").hidden=!isDaily;
+}
+function setCurrentMode(mode){
+  var previousMode=currentMode;
+  currentMode=mode;applyModeLayout();
+  if(mode==="daily"){
+    if(previousMode==="free")freeInitialized=false;
+    if(!dailyState)loadDailyState();
+    else if(dailyState.started){
+      tries=Number(dailyState.attempts||0);over=Boolean(dailyState.completed);
+      restoreDailyHistory();setGameControlsDisabled(over);renderAmmoPicker();updateDailyTimer();
+    }
+  }else{
+    if(previousMode==="daily")freeInitialized=false;
+    if(!freeInitialized){startFreeRound();freeInitialized=true;}
+  }
+}
+function startFreeRound(){
+  secret=AMMO[Math.floor(Math.random()*AMMO.length)];tries=0;over=false;clearGameTable();
+  $("inp").value="";setGameControlsDisabled(false);$("new").disabled=false;
+  $("dailyTimerWrap").hidden=true;$("freeWinsWrap").hidden=false;$("freeStreakWrap").hidden=false;$("freeBestWrap").hidden=false;
+  document.querySelector("#gameArea .card").classList.remove("win");renderAmmoPicker();paintStats();
+}
+function cell(txt,ok){var td=document.createElement("td");td.className=ok?"ok":"no";td.textContent=txt;return td;}
+function compareNumber(guessValue,secretValue){var same=guessValue===secretValue;return {available:true,same:same,direction:same?"same":(secretValue>guessValue?"up":"down")};}
+function localComparison(g){
+  return {
+    caliber:{available:true,same:g.c===secret.c,direction:null},
+    damage:compareNumber(g.d,secret.d),
+    penetration:compareNumber(g.p,secret.p),
+    fragmentation:(g.f===null||secret.f===null)?{available:false,same:null,direction:null}:compareNumber(g.f,secret.f),
+    velocity:compareNumber(g.v,secret.v)
+  };
+}
+function renderGuessRow(g,comparison){
+  var tr=document.createElement("tr"),nm=document.createElement("td");nm.className="name";nm.textContent=g.n;tr.appendChild(nm);
+  var caliber=comparison.caliber;tr.appendChild(cell(g.c,Boolean(caliber&&caliber.same)));
+  var keys=[{key:"damage",field:"d",suffix:"",pellets:true},{key:"penetration",field:"p",suffix:""},{key:"fragmentation",field:"f",suffix:"%"},{key:"velocity",field:"v",suffix:""}];
+  keys.forEach(function(item){
+    var cmp=comparison[item.key];
+    if(!cmp||cmp.available===false){var na=document.createElement("td");na.className="na";na.textContent="—";tr.appendChild(na);return;}
+    var value=(item.pellets&&g.pellets?g.pellets+"×"+g.d:g[item.field])+item.suffix;
+    var arrow=cmp.same?"":(cmp.direction==="up"?" ↑":" ↓");
+    tr.appendChild(cell(value+arrow,Boolean(cmp.same)));
+  });
+  $("body").insertBefore(tr,$("body").firstChild);
+}
+function restoreDailyHistory(){
+  clearGameTable();
+  dailyHistory.forEach(function(item){var g=AMMO.find(function(a){return a.n===item.name;});if(g&&item.comparison)renderGuessRow(g,item.comparison);});
+  if(dailyState&&dailyState.attempts>dailyHistory.length){
+    $("msg").textContent="Você já fez "+(dailyState.attempts-dailyHistory.length)+" tentativa(s) anterior(es) cujo histórico visual não está salvo neste navegador.";
+  }
+}
+function updateDailyHeader(){
+  if(!dailyState)return;
+  $("dailyDate").textContent="Desafio de "+dailyState.challenge_date+" · troca em "+formatDuration((new Date(dailyState.next_reset_at).getTime()-Date.now())/1000);
+  setDailyStats(dailyState.stats);
+  $("dailyPersonal").textContent=dailyState.started?"Suas tentativas: "+dailyState.attempts+(dailyState.completed?" · Você concluiu este desafio.":" · Seu progresso fica salvo neste navegador/conta."):"Ainda não iniciado. Todos recebem a mesma munição secreta.";
+  if(dailyState.completed){$("dailyState").textContent="Você já descobriu a munição de hoje!";$("startDailyBtn").textContent="Ver meu resultado";}
+  else if(dailyState.started){$("dailyState").textContent="Você já começou. Continue de onde parou.";$("startDailyBtn").textContent="Continuar desafio";}
+  else{$("dailyState").textContent="O desafio de hoje está pronto. Todos jogam com a mesma munição.";$("startDailyBtn").textContent="Iniciar desafio";}
+  $("startDailyBtn").disabled=false;
+}
+async function loadDailyState(){
+  $("dailyState").textContent="Conectando ao desafio diário…";$("startDailyBtn").disabled=true;$("startDailyBtn").textContent="Carregando…";
+  try{
+    var data=await callDailyApi({action:"state"});
+    dailyState=data;tries=Number(data.attempts||0);over=Boolean(data.completed);
+    loadDailyHistory();updateDailyHeader();
+    if(data.started){restoreDailyHistory();$("gameArea").hidden=true;}else{$("gameArea").hidden=true;}
+    updateDailyTimer();
+  }catch(error){
+    $("dailyState").textContent="Não foi possível carregar o desafio: "+error.message;
+    $("startDailyBtn").textContent="Tentar novamente";$("startDailyBtn").disabled=false;
+  }
+}
+async function startDaily(){
+  if(dailyState&&dailyState.started){
+    $("gameArea").hidden=false;currentMode="daily";applyModeLayout();restoreDailyHistory();setGameControlsDisabled(Boolean(dailyState.completed));renderAmmoPicker();return;
+  }
+  $("startDailyBtn").disabled=true;$("dailyState").textContent="Registrando sua participação…";
+  try{
+    var data=await callDailyApi({action:"start"});dailyState=data;tries=Number(data.attempts||0);over=Boolean(data.completed);
+    loadDailyHistory();updateDailyHeader();restoreDailyHistory();$("gameArea").hidden=false;applyModeLayout();
+    setGameControlsDisabled(over);$("new").hidden=true;renderAmmoPicker();updateDailyTimer();
+  }catch(error){$("dailyState").textContent="Erro ao iniciar: "+error.message;$("startDailyBtn").disabled=false;}
+}
+async function guessDaily(g){
+  setGameControlsDisabled(true);$("msg").textContent="Conferindo seu palpite no servidor…";
+  try{
+    var result=await callDailyApi({action:"guess",ammo_name:g.n});
+    if(result.already_completed){dailyState.completed=true;dailyState.attempts=result.attempts;dailyState.elapsed_seconds=result.elapsed_seconds;over=true;updateDailyHeader();$("msg").textContent="Você já concluiu o desafio de hoje.";setGameControlsDisabled(true);return;}
+    tries=Number(result.attempts||0);dailyState.attempts=tries;dailyState.stats=result.stats||dailyState.stats;
+    renderGuessRow(g,result.comparison);
+    dailyHistory.push({name:g.n,comparison:result.comparison});saveDailyHistory();
+    $("inp").value="";
+    if(result.correct){
+      over=true;dailyState.completed=true;dailyState.elapsed_seconds=result.elapsed_seconds;
+      $("msg").textContent="Acertou! Você descobriu a munição em "+tries+" tentativa"+(tries===1?".":"s.");
+      document.querySelector("#gameArea .card").classList.add("win");
+      $("dailyState").textContent="Desafio concluído! Obrigado por participar.";
+      setGameControlsDisabled(true);
+    }else{
+      $("msg").textContent="Ainda não é essa munição. Tente novamente!";
+      setGameControlsDisabled(false);
+    }
+    updateDailyHeader();paintStats();renderAmmoPicker();updateDailyTimer();
+  }catch(error){
+    $("msg").textContent="Não foi possível registrar o palpite: "+error.message;
+    setGameControlsDisabled(false);
+    if(error.message.includes("daily_challenge_not_started")){await loadDailyState();}
+  }
+}
+function guessFree(){
+  if(over)return;
+  var q=$("inp").value.trim().toLowerCase(),g=AMMO.find(function(a){return a.n.toLowerCase()===q;});
+  if(!g){$("msg").textContent="Selecione uma munição na lista ou digite o nome completo.";return;}
+  tries++;renderGuessRow(g,localComparison(g));$("inp").value="";
+  if(g===secret){over=true;st.w++;st.s++;if(!st.b||tries<st.b)st.b=tries;save();$("msg").textContent="Acertou! Era "+secret.n+" em "+tries+" tentativa"+(tries>1?"s":"")+".";setGameControlsDisabled(true);document.querySelector("#gameArea .card").classList.add("win");}
+  else{$("msg").textContent="";}
+  paintStats();renderAmmoPicker();
+}
+async function guess(){
+  if(over)return;
+  var q=$("inp").value.trim().toLowerCase(),g=AMMO.find(function(a){return a.n.toLowerCase()===q;});
+  if(!g){$("msg").textContent="Selecione uma munição na lista ou digite o nome completo.";return;}
+  if(currentMode==="daily")await guessDaily(g);else guessFree();
+}
+function updateDailyTimer(){
+  if(!dailyState)return;
+  var next=new Date(dailyState.next_reset_at).getTime();
+  if(Number.isFinite(next)){
+    var remaining=Math.max(0,Math.floor((next-Date.now())/1000));
+    $("dailyDate").textContent="Desafio de "+dailyState.challenge_date+" · próximo em "+formatDuration(remaining);
+    if(remaining===0&&!dailyRefreshPending){dailyRefreshPending=true;setTimeout(function(){dailyRefreshPending=false;loadDailyState();},1200);}
+  }
+  if(dailyState.started){
+    var seconds=dailyState.completed?Number(dailyState.elapsed_seconds||0):Math.max(0,Math.floor((Date.now()-new Date(dailyState.started_at).getTime())/1000));
+    $("dailyTimer").textContent=formatDuration(seconds);
+  }
+}
+var dailyRefreshPending=false;
+
+setupCaliberFilter();load();paintStats();
+$("inp").addEventListener("input",renderAmmoPicker);
+$("caliberFilter").addEventListener("change",renderAmmoPicker);
+$("ammoOptions").addEventListener("click",function(e){var option=e.target.closest(".ammo-option");if(!option||over)return;$("inp").value=option.dataset.ammo;$("msg").textContent="Munição selecionada: "+option.dataset.ammo;renderAmmoPicker();$("go").focus();});
+$("clearFilters").onclick=function(){$("inp").value="";$("caliberFilter").value="";$("msg").textContent="";renderAmmoPicker();$("inp").focus();};
+$("go").onclick=guess;
+$("inp").addEventListener("keydown",function(e){if(e.key==="Enter")guess();});
+$("new").onclick=function(){if(currentMode!=="free")return;if(!over&&tries>0){st.s=0;save();}startFreeRound();};
+$("modeDailyBtn").onclick=function(){setCurrentMode("daily");};
+$("modeFreeBtn").onclick=function(){setCurrentMode("free");};
+$("startDailyBtn").onclick=startDaily;
+
+renderAmmoPicker();
+setCurrentMode("daily");
+dailyClockHandle=setInterval(updateDailyTimer,1000);
+</script>
+</body>
+</html>
