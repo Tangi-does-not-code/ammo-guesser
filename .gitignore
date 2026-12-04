@@ -1,0 +1,13 @@
+# Frontend
+node_modules/
+ammo-guesser-core/node_modules/
+ammo-guesser-core/dist/
+
+# Java / Maven
+**/target/
+*.class
+
+# Local tooling
+.DS_Store
+.idea/
+.vscode/
