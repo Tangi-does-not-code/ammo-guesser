@@ -1,0 +1,152 @@
+/*
+ * Motion styles used by the React MotionEffects component.
+ * Kept separate from the existing game styles so the original layout stays intact.
+ */
+
+button,
+.ammo-option {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button.react-click-pop {
+  animation: react-button-pop 220ms ease-out;
+}
+
+.lang-btn.active {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 24%, transparent);
+}
+
+.ammo-option:hover:not(:disabled) {
+  transform: translateX(3px);
+}
+
+body.react-motion-ready main > .topbar,
+body.react-motion-ready main > .sub,
+body.react-motion-ready main > .mode-switch,
+body.react-motion-ready main > #dailyPanel,
+body.react-motion-ready main > .legend {
+  animation: react-fade-up 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+body.react-motion-ready main > .sub {
+  animation-delay: 60ms;
+}
+
+body.react-motion-ready main > .mode-switch {
+  animation-delay: 110ms;
+}
+
+body.react-motion-ready main > #dailyPanel {
+  animation-delay: 160ms;
+}
+
+body.react-motion-ready main > .legend {
+  animation-delay: 210ms;
+}
+
+/* The game area is initially hidden in Daily mode, so animate it when it opens. */
+body.react-motion-ready main > #gameArea:not([hidden]) > .card {
+  animation: react-fade-up 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+body.react-motion-ready main > #gameArea:not([hidden]) > .card:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+body.react-motion-ready main > #gameArea:not([hidden]) > .card:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.ammo-option {
+  animation: react-option-in 180ms ease both;
+}
+
+tbody tr {
+  animation: react-row-in 240ms ease both;
+}
+
+#gameArea .card.win {
+  animation: react-win-pulse 520ms ease;
+}
+
+@keyframes react-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes react-button-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes react-option-in {
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes react-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes react-win-pulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.008);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
