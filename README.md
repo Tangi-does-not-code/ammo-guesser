@@ -1,37 +1,62 @@
 # Ammo Guesser
 
-A small Escape from Tarkov ammo guessing game built with plain HTML, CSS, and JavaScript. No build step or framework is needed.
+A browser game for guessing Escape from Tarkov ammunition. The project is being migrated in small steps so the existing game and Supabase Daily Challenge can keep working during the course transition.
 
-The page itself is written in Portuguese. The source comments and this README are in English to make the project easier to understand and maintain.
+## Current structure
 
-## What's included
+- `ammo-guesser-core/` — Vite + React frontend build. The existing game logic and Supabase Daily Challenge remain in the original HTML/JavaScript while individual interface parts are migrated to React.
+- `ammo-guesser-java/` — isolated Java 21 / Spring Boot module demonstrating the ammunition comparison logic through a REST endpoint.
+- `netlify.toml` — configures Netlify to build the React/Vite frontend from `ammo-guesser-core`.
 
-- `index.html` — the complete game. It includes the ammo list, search and caliber filters, Free Play mode, and the Daily Challenge interface.
-- The Daily Challenge connects to a Supabase Edge Function named `ammo-guesser-api`.
+## Frontend (React)
 
-## Run it locally
+Requirements: Node.js 22.12 or newer.
 
-You can open `index.html` in a browser. Free Play runs in the browser. The Daily Challenge needs the Supabase project and Edge Function to be available.
+```bash
+cd ammo-guesser-core
+npm install
+npm run dev
+```
 
-## Supabase setup
+Create a production build:
 
-The HTML contains the project's Supabase URL and a **Publishable key**. 
-For the Daily Challenge to work, make sure that:
+```bash
+npm run build
+npm run preview
+```
 
-1. Anonymous sign-ins are enabled in Supabase Authentication.
-2. The `ammo-guesser-api` Edge Function is deployed.
-3. The database tables, functions, and Row Level Security policies required by the Edge Function have been created.
-4. The Edge Function validates the caller and keeps the secret daily ammo answer on the server. The browser should only receive the comparison results it needs to show the hints.
+The language selector (Portuguese, English and Russian) is the first interface component migrated to React. It uses React state and sends a browser event to the existing translation layer. The language preference remains stored in localStorage.
 
+## Java backend module
 
-## Project notes
+Requirements: JDK 21 and Maven 3.9 or newer.
 
-- Free Play is stored locally in the browser.
-- Daily Challenge progress and shared daily statistics depend on the Supabase backend.
-- The page loads the Supabase JavaScript client from jsDelivr, so an internet connection is needed for the online mode.
-- The game data is provided for entertainment and may change as Escape from Tarkov updates.
-- The data for the ammo and such is pulled from https://www.eft-ammo.com/ so thank you for the awsome info.
--
--
-- <img width="415" height="739" alt="images" src="https://github.com/user-attachments/assets/3ab80aae-7597-47c0-8808-354990e8d1ec" />
+```bash
+cd ammo-guesser-java
+mvn spring-boot:run
+```
 
+The sample endpoint is:
+
+```http
+POST http://localhost:8080/api/ammo/compare
+Content-Type: application/json
+```
+
+It accepts a `guess` and a `secret` ammo snapshot and returns field-by-field comparisons. See [ammo-guesser-java/README.md](ammo-guesser-java/README.md) for a complete request example.
+
+**Important:** this Java service is currently a standalone learning/integration module. It is not deployed or connected to the public website. The live Daily Challenge still uses the authenticated Supabase Edge Function `ammo-guesser-api`. The Java demo accepts the secret in the request body, so it must not be used with the real daily answer or exposed as a production game endpoint in its current form.
+
+## Supabase
+
+The live Daily Challenge continues to use:
+
+- Anonymous Supabase Auth sessions to identify players.
+- The `ammo-guesser-api` Edge Function to validate the session and process daily state/start/guess actions.
+- Server-side database functions and restricted `service_role` permissions.
+
+Never put a Supabase secret or `service_role` key in frontend code.
+
+## Deployment
+
+Netlify builds the frontend using the root `netlify.toml`. The Java module needs a separate Java-capable host before it can be used by a deployed frontend. The current branch is a migration/study branch and does not change the production `main` branch by itself.
