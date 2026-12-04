@@ -366,7 +366,7 @@ var LANGUAGE_LOCALES={pt:"pt-BR",en:"en-US",ru:"ru-RU"};
 function getLocale(){return LANGUAGE_LOCALES[currentLang]||"pt-BR";}
 function t(key,values){
   var text=(I18N[currentLang]&&I18N[currentLang][key])||I18N.pt[key]||key;
-  if(values)text=text.replace(/\\{(\\w+)\\}/g,function(match,name){return values[name]===undefined?match:String(values[name]);});
+  if(values)text=text.replace(/\{(\w+)\}/g,function(match,name){return values[name]===undefined?match:String(values[name]);});
   return text;
 }
 var dailyStatusState={key:"loadingDaily",values:null};
