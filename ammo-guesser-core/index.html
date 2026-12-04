@@ -75,11 +75,7 @@ td.na{background:var(--bg);color:var(--mut);border:1px dashed var(--line)}
 <main>
   <div class="topbar">
     <h1>Ammo Guesser</h1>
-    <nav class="language-switch" role="group" aria-label="Idioma" data-i18n-aria-label="language">
-      <button class="lang-btn" type="button" data-lang="pt" aria-label="Português" title="Português">🇧🇷 <span>PT</span></button>
-      <button class="lang-btn" type="button" data-lang="en" aria-label="English" title="English">🇺🇸 <span>EN</span></button>
-      <button class="lang-btn" type="button" data-lang="ru" aria-label="Русский" title="Русский">🇷🇺 <span>RU</span></button>
-    </nav>
+    <div id="language-switcher-root" class="language-switch"></div>
   </div>
   <p class="sub" data-i18n="subtitle">Descubra a munição secreta de Escape from Tarkov™ com o mínimo de tentativas. (173 munições)</p>
 
@@ -388,7 +384,6 @@ function applyLanguage(lang){
   document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
   document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){el.placeholder=t(el.getAttribute("data-i18n-placeholder"));});
   document.querySelectorAll("[data-i18n-aria-label]").forEach(function(el){el.setAttribute("aria-label",t(el.getAttribute("data-i18n-aria-label")));});
-  document.querySelectorAll("[data-lang]").forEach(function(button){var active=button.getAttribute("data-lang")===lang;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
   renderDailyStatus();renderDailyButton();renderMessage();
   if($("caliberFilter").options.length)$("caliberFilter").options[0].textContent=t("allCalibers");
   setDailyStats(dailyState&&dailyState.stats?dailyState.stats:{});
@@ -624,7 +619,7 @@ function updateDailyTimer(){
 var dailyRefreshPending=false;
 
 setupCaliberFilter();load();paintStats();applyLanguage(currentLang);
-document.querySelectorAll("[data-lang]").forEach(function(button){button.addEventListener("click",function(){applyLanguage(button.getAttribute("data-lang"));});});
+window.addEventListener("ammo-guesser-language-change",function(event){if(typeof event.detail==="string")applyLanguage(event.detail);});
 $("inp").addEventListener("input",renderAmmoPicker);
 $("caliberFilter").addEventListener("change",renderAmmoPicker);
 $("ammoOptions").addEventListener("click",function(e){var option=e.target.closest(".ammo-option");if(!option||over)return;$("inp").value=option.dataset.ammo;setMessage("selectedAmmo",{ammo:option.dataset.ammo});renderAmmoPicker();$("go").focus();});
@@ -640,5 +635,6 @@ renderAmmoPicker();
 setCurrentMode("daily");
 dailyClockHandle=setInterval(updateDailyTimer,1000);
 </script>
+<script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
