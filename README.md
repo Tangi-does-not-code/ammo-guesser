@@ -27,6 +27,12 @@ npm run preview
 
 The language selector (Portuguese, English and Russian) is the first interface component migrated to React. It uses React state and sends a browser event to the existing translation layer. The language preference remains stored in localStorage.
 
+The `MotionEffects` component adds small interface animations without rewriting the existing game:
+- `useState` controls when the page entrance animation starts.
+- `useEffect` connects and cleans up browser animation and click listeners.
+- The CSS adds entrance transitions, button feedback, animated ammunition options and result rows.
+- The `prefers-reduced-motion` media query reduces animations for users who request less motion in their operating system.
+
 ## Java backend module
 
 Requirements: JDK 21 and Maven 3.9 or newer.
